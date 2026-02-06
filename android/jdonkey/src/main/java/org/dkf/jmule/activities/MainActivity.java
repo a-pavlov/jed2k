@@ -77,10 +77,8 @@ import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.OutputStream;
 import java.net.URI;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -105,7 +103,7 @@ public class MainActivity extends AbstractActivity implements
     private static final String SHUTDOWN_DIALOG_ID = "shutdown_dialog";
     private static boolean firstTime = true;
     private final SparseArray<DangerousPermissionsChecker> permissionsCheckers;
-    private MainController controller;
+    private final MainController controller;
     private NavigationMenu navigationMenu;
 
     private SearchFragment search;
@@ -306,7 +304,7 @@ public class MainActivity extends AbstractActivity implements
                 else if (link.getType().equals(EMuleLink.LinkType.SERVERS)) {
                     final String serversLink = link.getStringValue();
                     final MainActivity main = this;
-                    AsyncTask<Void, Void, ServerMet> task = new AsyncTask<Void, Void, ServerMet>() {
+                    AsyncTask<Void, Void, ServerMet> task = new AsyncTask<>() {
 
                         @Override
                         protected ServerMet doInBackground(Void... voids) {
@@ -343,7 +341,7 @@ public class MainActivity extends AbstractActivity implements
                 else if (link.getType().equals(EMuleLink.LinkType.NODES)) {
                     final String serversLink = link.getStringValue();
                     final MainActivity main = this;
-                    AsyncTask<Void, Void, KadNodesDat> task = new AsyncTask<Void, Void, KadNodesDat>() {
+                    AsyncTask<Void, Void, KadNodesDat> task = new AsyncTask<>() {
 
                         @Override
                         protected KadNodesDat doInBackground(Void... voids) {
@@ -583,8 +581,6 @@ public class MainActivity extends AbstractActivity implements
     private void handleSDPermissionDialogClick(int which) {
         if (which == Dialog.BUTTON_POSITIVE) {
             StoragePicker.show(this);
-        } else {
-            // TODO:
         }
     }
 
@@ -735,16 +731,14 @@ public class MainActivity extends AbstractActivity implements
      */
 
     public Fragment getFragmentByMenuId(int id) {
-        switch (id) {
-            case R.id.menu_main_servers:
-                return servers;
-            case R.id.menu_main_search:
-                return search;
-            case R.id.menu_main_transfers:
-                return transfers;
-            default:
-                return null;
+        if (id == R.id.menu_main_servers) {
+            return servers;
+        } else if (id == R.id.menu_main_search) {
+            return search;
+        } else if (id == R.id.menu_main_transfers) {
+            return transfers;
         }
+        return null;
     }
 
     public void switchContent(Fragment fragment) {

@@ -2,6 +2,11 @@ plugins {
     id 'java-library'
 }
 
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
 apply plugin: 'java'
 apply plugin: 'application'
 
@@ -10,12 +15,8 @@ version = '2.0'
 
 description = "jed2k core library"
 
-sourceCompatibility = JavaVersion.VERSION_11
-targetCompatibility = JavaVersion.VERSION_11
-
 repositories {
     mavenCentral()
-    jcenter()
 }
 
 test {

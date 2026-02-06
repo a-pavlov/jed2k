@@ -6,11 +6,6 @@ version = '2.0'
 
 description = "jed2k console application"
 
-sourceCompatibility = JavaVersion.VERSION_11
-targetCompatibility = JavaVersion.VERSION_11
-
-applicationDefaultJvmArgs = ["-Djava.util.logging.config.file=/home/inkpot/dev/jed2k/core/src/main/resources/logging.properties", "-ea"]
-
 application {
     mainClass = 'org.dkf.jed2k.Kad'
 }
@@ -21,9 +16,9 @@ jar {
     }
 }
 
-task fatJar(type: Jar) {
+tasks.register('fatJar', Jar) {
     manifest.from jar.manifest
-    classifier = 'all'
+    archiveClassifier = 'all'
     from {
         configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
     } {
@@ -40,7 +35,6 @@ artifacts {
 
 repositories {
     mavenCentral()
-    jcenter()
 }
 
 run {
@@ -49,5 +43,5 @@ run {
 
 dependencies {
     implementation project(':core')
-    implementation 'com.google.code.gson:gson:2.7'
+    implementation 'com.google.code.gson:gson:2.13.2'
 }

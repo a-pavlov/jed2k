@@ -9,7 +9,7 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:7.2.2'
+        classpath 'com.android.tools.build:gradle:8.2.2'  // Aggiornato da 7.2.2
         classpath 'org.codehaus.groovy:groovy-all:3.0.9'
     }
 }
@@ -66,10 +66,14 @@ def changeApkOutput(variant) {
 boolean isAssembleRelease = gradle.startParameter.taskNames.contains("assembleRelease") || gradle.startParameter.taskNames.contains("assembleBasicRelease")
 
 android {
+    namespace 'org.dkf.jmule'
     compileSdkVersion 33
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
-        applicationId 'org.dkf.jmule'
         versionName project.ext.versionName
         minSdkVersion 21
         targetSdkVersion 33
@@ -153,10 +157,6 @@ android {
     }
     lint {
         abortOnError false
-    }
-
-    lintOptions {
-        checkReleaseBuilds false
     }
 
     applicationVariants.all { variant ->

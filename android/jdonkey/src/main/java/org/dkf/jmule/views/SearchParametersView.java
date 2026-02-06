@@ -29,12 +29,12 @@ public class SearchParametersView extends LinearLayout {
     protected void onFinishInflate() {
         super.onFinishInflate();
         View.inflate(getContext(), R.layout.view_search_parameters, this);
-        editMinSize = (EditText)findViewById(R.id.view_search_parameter_min_size);
-        editMaxSize = (EditText)findViewById(R.id.view_search_parameter_max_size);
-        editSources = (EditText)findViewById(R.id.view_search_parameter_sources);
-        editCompleteSources = (EditText)findViewById(R.id.view_search_parameter_complete_sources);
-        types = (RadioGroup)findViewById(R.id.view_search_parameter_file_type);
-        searchSources = (RadioGroup)findViewById(R.id.view_search_source_type);
+        editMinSize = findViewById(R.id.view_search_parameter_min_size);
+        editMaxSize = findViewById(R.id.view_search_parameter_max_size);
+        editSources = findViewById(R.id.view_search_parameter_sources);
+        editCompleteSources = findViewById(R.id.view_search_parameter_complete_sources);
+        types = findViewById(R.id.view_search_parameter_file_type);
+        searchSources = findViewById(R.id.view_search_source_type);
         editMinSize.setText("");
         editMaxSize.setText("");
         editSources.setText("");
@@ -43,15 +43,23 @@ public class SearchParametersView extends LinearLayout {
 
     public String getChecked() {
         int selectedId = types.getCheckedRadioButtonId();
-        switch(selectedId) {
-            case R.id.search_parameter_type_any: return "";
-            case R.id.search_parameter_type_archive: return SearchRequest.ED2KFTSTR_ARCHIVE;
-            case R.id.search_parameter_type_audio: return SearchRequest.ED2KFTSTR_AUDIO;
-            case R.id.search_parameter_type_video: return SearchRequest.ED2KFTSTR_VIDEO;
-            case R.id.search_parameter_type_cd_images: return SearchRequest.ED2KFTSTR_CDIMAGE;
-            case R.id.search_parameter_picture: return SearchRequest.ED2KFTSTR_IMAGE;
-            case R.id.search_parameter_type_document: return SearchRequest.ED2KFTSTR_DOCUMENT;
-            case R.id.search_parameter_type_application:  return SearchRequest.ED2KFTSTR_PROGRAM;
+
+        if (selectedId == R.id.search_parameter_type_any) {
+            return "";
+        } else if (selectedId == R.id.search_parameter_type_archive) {
+            return SearchRequest.ED2KFTSTR_ARCHIVE;
+        } else if (selectedId == R.id.search_parameter_type_audio) {
+            return SearchRequest.ED2KFTSTR_AUDIO;
+        } else if (selectedId == R.id.search_parameter_type_video) {
+            return SearchRequest.ED2KFTSTR_VIDEO;
+        } else if (selectedId == R.id.search_parameter_type_cd_images) {
+            return SearchRequest.ED2KFTSTR_CDIMAGE;
+        } else if (selectedId == R.id.search_parameter_picture) {
+            return SearchRequest.ED2KFTSTR_IMAGE;
+        } else if (selectedId == R.id.search_parameter_type_document) {
+            return SearchRequest.ED2KFTSTR_DOCUMENT;
+        } else if (selectedId == R.id.search_parameter_type_application) {
+            return SearchRequest.ED2KFTSTR_PROGRAM;
         }
 
         return "";
