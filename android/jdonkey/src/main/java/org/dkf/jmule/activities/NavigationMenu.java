@@ -18,14 +18,12 @@
 
 package org.dkf.jmule.activities;
 
-import android.app.Activity;
 import android.app.Fragment;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.ImageView;
-import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.ActionBarDrawerToggle;
@@ -36,11 +34,9 @@ import com.google.android.material.navigation.NavigationView;
 
 import org.dkf.jmule.BuildConfig;
 import org.dkf.jmule.Constants;
-import org.dkf.jmule.Engine;
 import org.dkf.jmule.R;
 import org.dkf.jmule.activities.internal.MainController;
 import org.dkf.jmule.fragments.TransfersFragment;
-import org.dkf.jmule.util.SystemUtils;
 import org.dkf.jmule.util.UIUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,7 +50,6 @@ import org.slf4j.LoggerFactory;
  */
 
 public final class NavigationMenu {
-    private final static Logger LOG = LoggerFactory.getLogger(NavigationMenu.class);
     private final MainController controller;
     private final NavigationView navView;
     private final DrawerLayout drawerLayout;
@@ -81,10 +76,6 @@ public final class NavigationMenu {
 
     public void hide() {
         drawerLayout.closeDrawer(navView);
-    }
-
-    public void onConfigurationChanged(Configuration newConfig) {
-        drawerToggle.onConfigurationChanged(newConfig);
     }
 
     public void syncState() {
@@ -127,7 +118,7 @@ public final class NavigationMenu {
             // Prep update button
             ImageView updateButton = navViewHeader.findViewById(R.id.nav_view_header_main_update);
             updateButton.setVisibility(View.GONE);
-            updateButton.setOnClickListener(v -> onUpdateButtonClicked(activity));
+            updateButton.setOnClickListener(v -> onUpdateButtonClicked());
         }
         return resultNavView;
     }
@@ -146,34 +137,23 @@ public final class NavigationMenu {
         if (fragment != null) {
             controller.switchContent(fragment);
         } else {
-            switch (menuActionId) {
-                case R.id.menu_main_servers:
-                    controller.showServers();
-                    break;
-                //case R.id.menu_main_search:
-                //    controller.show;
-                //    break;
-                case R.id.menu_main_transfers:
-                    controller.showTransfers(TransfersFragment.TransferStatus.ALL);
-                    break;
-                case R.id.menu_main_support:
-                    UIUtils.openURL(controller.getActivity(), Constants.SUPPORT_URL);
-                    break;
-                case R.id.menu_main_settings:
-                    controller.showPreferences();
-                    break;
-                case R.id.menu_main_shutdown:
-                    controller.showShutdownDialog();
-                    break;
-                default:
-                    break;
+            if (menuActionId == R.id.menu_main_servers) {
+                controller.showServers();
+            } else if (menuActionId == R.id.menu_main_transfers) {
+                controller.showTransfers(TransfersFragment.TransferStatus.ALL);
+            } else if (menuActionId == R.id.menu_main_support) {
+                UIUtils.openURL(controller.getActivity(), Constants.SUPPORT_URL);
+            } else if (menuActionId == R.id.menu_main_settings) {
+                controller.showPreferences();
+            } else if (menuActionId == R.id.menu_main_shutdown) {
+                controller.showShutdownDialog();
             }
         }
 
         hide();
     }
 
-    private void onUpdateButtonClicked(MainActivity mainActivity) {
+    private void onUpdateButtonClicked() {
         hide();
         //SoftwareUpdater.getInstance().notifyUserAboutUpdate(mainActivity);
     }
@@ -213,7 +193,7 @@ public final class NavigationMenu {
         drawerToggle.onOptionsItemSelected(item);
     }
 
-    private final class MenuDrawerToggle extends ActionBarDrawerToggle {
+    private static final class MenuDrawerToggle extends ActionBarDrawerToggle {
         private final MainController controller;
 
         MenuDrawerToggle(MainController controller, DrawerLayout drawerLayout, Toolbar toolbar) {
