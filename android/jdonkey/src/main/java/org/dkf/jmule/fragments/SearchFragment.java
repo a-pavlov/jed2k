@@ -71,6 +71,9 @@ public final class SearchFragment extends AbstractFragment implements
     private final SparseArray<Byte> toTheLeftOf = new SparseArray<>(9);
 
     private boolean awaitingResults = false;
+    private boolean waitingForConnection = false;
+    private String pendingSearchQuery = null;
+    private boolean autoDisconnectAfterSearch = false;
 
     public SearchFragment() {
         super(R.layout.fragment_search);
@@ -251,48 +254,32 @@ public final class SearchFragment extends AbstractFragment implements
 
         try {
              if (!Engine.instance().isSafeMode() || !Engine.instance().isFiltered(expression)) {
+                // Check if we need server search but not connected
+                if (searchParametersView.isSearchByServer() && Engine.instance().getCurrentServerId().isEmpty() && !Engine.instance().isDhtEnabled()) {
+                    log.info("No server connected, connecting to first server...");
+                    if (connectToFirstServer()) {
+                        // Server connection initiated, wait for callback
+                        waitingForConnection = true;
+                        pendingSearchQuery = query;
+                        autoDisconnectAfterSearch = true;
+                        searchProgress.setProgressEnabled(true);
+                        showSearchView(getView());
+                        return;
+                    } else {
+                        log.warn("No servers available to connect");
+                        return;
+                    }
+                }
+
                 // server search when one server connected and user chose server search or dht is not enabled
                 if (!Engine.instance().getCurrentServerId().isEmpty()
                         && (searchParametersView.isSearchByServer() || !Engine.instance().isDhtEnabled())) {
-                    log.info("perform search on servers");
-                    awaitingResults = true;
-                    adapter.clear();
-                    fileTypeCounter.clear();
-                    refreshFileTypeCounters(false);
-                    currentQuery = query;
-                    boolean progressEnabled = false;
-                    Engine.instance().performSearch(
-                            searchParametersView.getMinSize() * 1024 * 1024
-                            , searchParametersView.getMaxSize() * 1024 * 1024
-                            , searchParametersView.getSourcesCount()
-                            , searchParametersView.getCompleteSources()
-                            , searchParametersView.getChecked()
-                            , ""
-                            , ""
-                            , 0
-                            , 0
-                            , expression);
-
-                    searchProgress.setProgressEnabled(true);
-                    showSearchView(getView());
+                    executeServerSearch(query);
                 }
                 // DHT search when dht enabled and user chose kad or no one server connected
                 else if (Engine.instance().isDhtEnabled()
                         && (!searchParametersView.isSearchByServer() || Engine.instance().getCurrentServerId().isEmpty())) {
-                    log.info("perform search on DHT");
-                    awaitingResults = true;
-                    adapter.clear();
-                    fileTypeCounter.clear();
-                    refreshFileTypeCounters(false);
-                    currentQuery = query;
-                    // takes first item in search expression for DHT search
-                    Engine.instance().performSearchDhtKeyword(expression.split("\\s+")[0]
-                            , searchParametersView.getMinSize() * 1024 * 1024
-                            , searchParametersView.getMaxSize() * 1024 * 1024
-                            , searchParametersView.getSourcesCount()
-                            , searchParametersView.getCompleteSources());
-                    searchProgress.setProgressEnabled(true);
-                    showSearchView(getView());
+                    executeDhtSearch(query);
                 }
             } else {
                  UIUtils.showInformationDialog(getView().getContext()
@@ -309,6 +296,60 @@ public final class SearchFragment extends AbstractFragment implements
                     , true
                     , null);
         }
+    }
+
+    private void executeServerSearch(String query) {
+        log.info("perform search on servers");
+        awaitingResults = true;
+        adapter.clear();
+        fileTypeCounter.clear();
+        refreshFileTypeCounters(false);
+        currentQuery = query;
+        Engine.instance().performSearch(
+                searchParametersView.getMinSize() * 1024 * 1024
+                , searchParametersView.getMaxSize() * 1024 * 1024
+                , searchParametersView.getSourcesCount()
+                , searchParametersView.getCompleteSources()
+                , searchParametersView.getChecked()
+                , ""
+                , ""
+                , 0
+                , 0
+                , query.trim());
+
+        searchProgress.setProgressEnabled(true);
+        showSearchView(getView());
+    }
+
+    private void executeDhtSearch(String query) {
+        log.info("perform search on DHT");
+        awaitingResults = true;
+        adapter.clear();
+        fileTypeCounter.clear();
+        refreshFileTypeCounters(false);
+        currentQuery = query;
+        // takes first item in search expression for DHT search
+        Engine.instance().performSearchDhtKeyword(query.trim().split("\\s+")[0]
+                , searchParametersView.getMinSize() * 1024 * 1024
+                , searchParametersView.getMaxSize() * 1024 * 1024
+                , searchParametersView.getSourcesCount()
+                , searchParametersView.getCompleteSources());
+        searchProgress.setProgressEnabled(true);
+        showSearchView(getView());
+    }
+
+    private boolean connectToFirstServer() {
+        org.dkf.jed2k.protocol.server.ServerMet sm = new org.dkf.jed2k.protocol.server.ServerMet();
+        ConfigurationManager.instance().getSerializable(Constants.PREF_KEY_SERVERS_LIST, sm);
+
+        if (!sm.getServers().isEmpty()) {
+            org.dkf.jed2k.protocol.server.ServerMet.ServerMetEntry server = sm.getServers().get(0);
+            String serverId = org.dkf.jmule.util.ServerUtils.getIdentifier(server);
+            log.info("Connecting to first server: {} {}:{}", server.getName(), server.getHost(), server.getPort());
+            Engine.instance().connectTo(serverId, server.getHost(), server.getPort());
+            return true;
+        }
+        return false;
     }
 
     public void performSearchMore() {
@@ -329,8 +370,18 @@ public final class SearchFragment extends AbstractFragment implements
 
     private void cancelSearch() {
         log.info("cancel search wait res {}", awaitingResults?"YES":"NO");
-        if (awaitingResults) {
+        if (awaitingResults || waitingForConnection) {
             awaitingResults = false;
+            waitingForConnection = false;
+            pendingSearchQuery = null;
+
+            // If we were waiting for connection and auto-disconnect was planned, disconnect now
+            if (autoDisconnectAfterSearch && !Engine.instance().getCurrentServerId().isEmpty()) {
+                log.info("Canceling search, disconnecting from auto-connected server");
+                Engine.instance().disconnectFrom();
+            }
+
+            autoDisconnectAfterSearch = false;
             adapter.clear();
             fileTypeCounter.clear();
             refreshFileTypeCounters(false);
@@ -356,6 +407,13 @@ public final class SearchFragment extends AbstractFragment implements
         refreshFileTypeCounters(true);
         searchProgress.setProgressEnabled(false);
         showSearchView(getView());
+
+        // Disconnect from server if we auto-connected for this search
+        if (autoDisconnectAfterSearch) {
+            log.info("Auto-disconnecting from server after search completion");
+            autoDisconnectAfterSearch = false;
+            Engine.instance().disconnectFrom();
+        }
     }
 
     private void showSearchView(View view) {
@@ -471,7 +529,18 @@ public final class SearchFragment extends AbstractFragment implements
 
     @Override
     public void onServerIdAlert(ServerIdAlert alert) {
-
+        if (waitingForConnection && pendingSearchQuery != null) {
+            log.info("Server connected, executing pending search: {}", pendingSearchQuery);
+            getActivity().runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    waitingForConnection = false;
+                    String query = pendingSearchQuery;
+                    pendingSearchQuery = null;
+                    executeServerSearch(query);
+                }
+            });
+        }
     }
 
     @Override
