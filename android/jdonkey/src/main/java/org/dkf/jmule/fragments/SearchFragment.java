@@ -72,11 +72,25 @@ public final class SearchFragment extends AbstractFragment implements
 
     private boolean awaitingResults = false;
 
+    // Multi-server search management
+    private boolean waitingForConnection = false;           // Waiting for server connection
+    private String pendingSearchQuery = null;               // Query to execute after connection
+    private boolean autoDisconnectAfterSearch = false;      // Disconnect after search completes
+    private boolean searchingAllServers = false;            // Currently iterating through all servers
+    private int currentServerIndex = 0;                     // Current server index in multi-server search
+    private java.util.List<org.dkf.jed2k.protocol.server.ServerMet.ServerMetEntry> serverList = null; // List of servers to search
+
+    // Connection timeout management
+    private static final long CONNECTION_TIMEOUT_MS = 30000; // 30 seconds
+    private android.os.Handler connectionTimeoutHandler = null;
+    private Runnable connectionTimeoutRunnable = null;
+
     public SearchFragment() {
         super(R.layout.fragment_search);
         buttonSearchParametersListener = new ButtonSearchParametersListener(this);
         fileTypeCounter = new FileTypeCounter();
         currentQuery = null;
+        connectionTimeoutHandler = new android.os.Handler(android.os.Looper.getMainLooper());
 
         toTheRightOf.put(Constants.FILE_TYPE_AUDIO, Constants.FILE_TYPE_VIDEOS);
         toTheRightOf.put(Constants.FILE_TYPE_VIDEOS, Constants.FILE_TYPE_PICTURES);
@@ -251,48 +265,26 @@ public final class SearchFragment extends AbstractFragment implements
 
         try {
              if (!Engine.instance().isSafeMode() || !Engine.instance().isFiltered(expression)) {
+                // Check if we need server search but not connected
+                if (searchParametersView.isSearchByServer() && Engine.instance().getCurrentServerId().isEmpty() && !Engine.instance().isDhtEnabled()) {
+                    log.info("No server connected, starting multi-server search...");
+                    if (startMultiServerSearch(query)) {
+                        return;
+                    } else {
+                        log.warn("No servers available to connect");
+                        return;
+                    }
+                }
+
                 // server search when one server connected and user chose server search or dht is not enabled
                 if (!Engine.instance().getCurrentServerId().isEmpty()
                         && (searchParametersView.isSearchByServer() || !Engine.instance().isDhtEnabled())) {
-                    log.info("perform search on servers");
-                    awaitingResults = true;
-                    adapter.clear();
-                    fileTypeCounter.clear();
-                    refreshFileTypeCounters(false);
-                    currentQuery = query;
-                    boolean progressEnabled = false;
-                    Engine.instance().performSearch(
-                            searchParametersView.getMinSize() * 1024 * 1024
-                            , searchParametersView.getMaxSize() * 1024 * 1024
-                            , searchParametersView.getSourcesCount()
-                            , searchParametersView.getCompleteSources()
-                            , searchParametersView.getChecked()
-                            , ""
-                            , ""
-                            , 0
-                            , 0
-                            , expression);
-
-                    searchProgress.setProgressEnabled(true);
-                    showSearchView(getView());
+                    executeServerSearch(query);
                 }
                 // DHT search when dht enabled and user chose kad or no one server connected
                 else if (Engine.instance().isDhtEnabled()
                         && (!searchParametersView.isSearchByServer() || Engine.instance().getCurrentServerId().isEmpty())) {
-                    log.info("perform search on DHT");
-                    awaitingResults = true;
-                    adapter.clear();
-                    fileTypeCounter.clear();
-                    refreshFileTypeCounters(false);
-                    currentQuery = query;
-                    // takes first item in search expression for DHT search
-                    Engine.instance().performSearchDhtKeyword(expression.split("\\s+")[0]
-                            , searchParametersView.getMinSize() * 1024 * 1024
-                            , searchParametersView.getMaxSize() * 1024 * 1024
-                            , searchParametersView.getSourcesCount()
-                            , searchParametersView.getCompleteSources());
-                    searchProgress.setProgressEnabled(true);
-                    showSearchView(getView());
+                    executeDhtSearch(query);
                 }
             } else {
                  UIUtils.showInformationDialog(getView().getContext()
@@ -308,6 +300,156 @@ public final class SearchFragment extends AbstractFragment implements
                     , R.string.search_failed_title
                     , true
                     , null);
+        }
+    }
+
+    private void executeServerSearch(String query) {
+        log.info("perform search on servers");
+        awaitingResults = true;
+
+        // Only clear results if not searching all servers (i.e., this is a standalone search)
+        if (!searchingAllServers) {
+            adapter.clear();
+            fileTypeCounter.clear();
+            refreshFileTypeCounters(false);
+            currentQuery = query;
+        }
+
+        Engine.instance().performSearch(
+                searchParametersView.getMinSize() * 1024 * 1024
+                , searchParametersView.getMaxSize() * 1024 * 1024
+                , searchParametersView.getSourcesCount()
+                , searchParametersView.getCompleteSources()
+                , searchParametersView.getChecked()
+                , ""
+                , ""
+                , 0
+                , 0
+                , query.trim());
+
+        searchProgress.setProgressEnabled(true);
+        showSearchView(getView());
+    }
+
+    private void executeDhtSearch(String query) {
+        log.info("perform search on DHT");
+        awaitingResults = true;
+        adapter.clear();
+        fileTypeCounter.clear();
+        refreshFileTypeCounters(false);
+        currentQuery = query;
+        // takes first item in search expression for DHT search
+        Engine.instance().performSearchDhtKeyword(query.trim().split("\\s+")[0]
+                , searchParametersView.getMinSize() * 1024 * 1024
+                , searchParametersView.getMaxSize() * 1024 * 1024
+                , searchParametersView.getSourcesCount()
+                , searchParametersView.getCompleteSources());
+        searchProgress.setProgressEnabled(true);
+        showSearchView(getView());
+    }
+
+    /**
+     * Initiates a multi-server search process.
+     * This method:
+     * 1. Loads all servers from configuration
+     * 2. Clears previous results
+     * 3. Connects to the first server
+     * 4. After connection (via onServerIdAlert callback), executeServerSearch is called
+     * 5. When results arrive (via onSearchResult callback), searchCompleted appends them
+     * 6. searchCompleted then disconnects and connects to next server
+     * 7. Process repeats until all servers are searched
+     */
+    private boolean startMultiServerSearch(String query) {
+        org.dkf.jed2k.protocol.server.ServerMet sm = new org.dkf.jed2k.protocol.server.ServerMet();
+        ConfigurationManager.instance().getSerializable(Constants.PREF_KEY_SERVERS_LIST, sm);
+
+        if (!sm.getServers().isEmpty()) {
+            // Initialize multi-server search
+            serverList = new java.util.ArrayList<>();
+            for (int i = 0; i < sm.getServers().size(); i++) {
+                serverList.add(sm.getServers().get(i));
+            }
+
+            currentServerIndex = 0;
+            searchingAllServers = true;
+            pendingSearchQuery = query;
+            autoDisconnectAfterSearch = true;
+
+            // Clear previous results for the first server
+            adapter.clear();
+            fileTypeCounter.clear();
+            refreshFileTypeCounters(false);
+            currentQuery = query;
+
+            searchProgress.setProgressEnabled(true);
+            showSearchView(getView());
+
+            // Connect to first server
+            return connectToServerAtIndex(0);
+        }
+        return false;
+    }
+
+    private boolean connectToServerAtIndex(int index) {
+        if (serverList == null || index >= serverList.size()) {
+            log.warn("Cannot connect to server at index {}: serverList is null or index out of bounds", index);
+            return false;
+        }
+
+        org.dkf.jed2k.protocol.server.ServerMet.ServerMetEntry server = serverList.get(index);
+        String serverId = org.dkf.jmule.util.ServerUtils.getIdentifier(server);
+        log.info("Connecting to server {}/{}: {} {}:{} (pendingQuery: {})",
+            (index + 1), serverList.size(), server.getName(), server.getHost(), server.getPort(), pendingSearchQuery);
+
+        waitingForConnection = true;
+
+        // Start connection timeout
+        startConnectionTimeout(index);
+
+        Engine.instance().connectTo(serverId, server.getHost(), server.getPort());
+        return true;
+    }
+
+    private void startConnectionTimeout(final int serverIndex) {
+        // Cancel any existing timeout
+        cancelConnectionTimeout();
+
+        connectionTimeoutRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (waitingForConnection && searchingAllServers) {
+                    log.warn("Connection timeout for server {}/{}. Moving to next server...",
+                        (serverIndex + 1), (serverList != null ? serverList.size() : 0));
+
+                    // Disconnect from current server (if connected)
+                    if (!Engine.instance().getCurrentServerId().isEmpty()) {
+                        Engine.instance().disconnectFrom();
+                    }
+
+                    waitingForConnection = false;
+                    currentServerIndex = serverIndex + 1;
+
+                    if (currentServerIndex < serverList.size()) {
+                        // Try next server
+                        connectToServerAtIndex(currentServerIndex);
+                    } else {
+                        // No more servers, finish
+                        log.warn("No more servers to try. Finishing multi-server search.");
+                        finishMultiServerSearch();
+                    }
+                }
+            }
+        };
+
+        connectionTimeoutHandler.postDelayed(connectionTimeoutRunnable, CONNECTION_TIMEOUT_MS);
+        log.info("Connection timeout started: {} seconds", CONNECTION_TIMEOUT_MS / 1000);
+    }
+
+    private void cancelConnectionTimeout() {
+        if (connectionTimeoutRunnable != null && connectionTimeoutHandler != null) {
+            connectionTimeoutHandler.removeCallbacks(connectionTimeoutRunnable);
+            connectionTimeoutRunnable = null;
+            log.debug("Connection timeout cancelled");
         }
     }
 
@@ -329,8 +471,27 @@ public final class SearchFragment extends AbstractFragment implements
 
     private void cancelSearch() {
         log.info("cancel search wait res {}", awaitingResults?"YES":"NO");
-        if (awaitingResults) {
+
+        // Cancel any pending connection timeout
+        cancelConnectionTimeout();
+
+        if (awaitingResults || waitingForConnection || searchingAllServers) {
             awaitingResults = false;
+            waitingForConnection = false;
+            pendingSearchQuery = null;
+
+            // If we were waiting for connection and auto-disconnect was planned, disconnect now
+            if ((autoDisconnectAfterSearch || searchingAllServers) && !Engine.instance().getCurrentServerId().isEmpty()) {
+                log.info("Canceling search, disconnecting from server");
+                Engine.instance().disconnectFrom();
+            }
+
+            // Reset multi-server search state
+            searchingAllServers = false;
+            currentServerIndex = 0;
+            serverList = null;
+            autoDisconnectAfterSearch = false;
+
             adapter.clear();
             fileTypeCounter.clear();
             refreshFileTypeCounters(false);
@@ -352,8 +513,53 @@ public final class SearchFragment extends AbstractFragment implements
         }
 
         adapter.setFileType(ConfigurationManager.instance().getLastMediaTypeFilter());
-
         refreshFileTypeCounters(true);
+
+        // Check if we are searching all servers
+        if (searchingAllServers && serverList != null) {
+            log.info("Received {} results from server {}/{}",
+                alert.getResults().size(), (currentServerIndex + 1), serverList.size());
+
+            // Disconnect from current server
+            log.info("Disconnecting from server {}/{}...", (currentServerIndex + 1), serverList.size());
+            Engine.instance().disconnectFrom();
+
+            // Move to next server
+            currentServerIndex++;
+
+            if (currentServerIndex < serverList.size()) {
+                // More servers to search, connect to next one
+                log.info("Moving to next server ({}/{})...", (currentServerIndex + 1), serverList.size());
+                connectToServerAtIndex(currentServerIndex);
+            } else {
+                // All servers searched, finish
+                log.info("Completed searching all {} servers. Total results: {}",
+                    serverList.size(), adapter.getTotalCount());
+                finishMultiServerSearch();
+            }
+        } else {
+            // Single server search or DHT search
+            searchProgress.setProgressEnabled(false);
+            showSearchView(getView());
+
+            // Disconnect from server if we auto-connected for this search
+            if (autoDisconnectAfterSearch) {
+                log.info("Auto-disconnecting from server after search completion");
+                autoDisconnectAfterSearch = false;
+                Engine.instance().disconnectFrom();
+            }
+        }
+    }
+
+    private void finishMultiServerSearch() {
+        // Cancel any pending connection timeout
+        cancelConnectionTimeout();
+
+        searchingAllServers = false;
+        currentServerIndex = 0;
+        serverList = null;
+        pendingSearchQuery = null;
+        autoDisconnectAfterSearch = false;
         searchProgress.setProgressEnabled(false);
         showSearchView(getView());
     }
@@ -471,7 +677,22 @@ public final class SearchFragment extends AbstractFragment implements
 
     @Override
     public void onServerIdAlert(ServerIdAlert alert) {
+        if (waitingForConnection && pendingSearchQuery != null) {
+            log.info("Server connected, executing pending search: {}", pendingSearchQuery);
 
+            // Cancel the connection timeout since we connected successfully
+            cancelConnectionTimeout();
+
+            getActivity().runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    waitingForConnection = false;
+                    // Don't reset pendingSearchQuery here - we need it for subsequent servers
+                    // It will be reset in finishMultiServerSearch() when all servers are done
+                    executeServerSearch(pendingSearchQuery);
+                }
+            });
+        }
     }
 
     @Override
