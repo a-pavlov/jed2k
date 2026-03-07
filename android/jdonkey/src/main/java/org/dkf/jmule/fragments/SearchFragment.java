@@ -81,7 +81,7 @@ public final class SearchFragment extends AbstractFragment implements
     private java.util.List<org.dkf.jed2k.protocol.server.ServerMet.ServerMetEntry> serverList = null; // List of servers to search
 
     // Connection timeout management
-    private static final long CONNECTION_TIMEOUT_MS = 60000; // 60 seconds
+    private static final long CONNECTION_TIMEOUT_MS = 30000; // 30 seconds
     private android.os.Handler connectionTimeoutHandler = null;
     private Runnable connectionTimeoutRunnable = null;
 
