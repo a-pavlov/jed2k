@@ -80,11 +80,17 @@ public final class SearchFragment extends AbstractFragment implements
     private int currentServerIndex = 0;                     // Current server index in multi-server search
     private java.util.List<org.dkf.jed2k.protocol.server.ServerMet.ServerMetEntry> serverList = null; // List of servers to search
 
+    // Connection timeout management
+    private static final long CONNECTION_TIMEOUT_MS = 60000; // 60 seconds
+    private android.os.Handler connectionTimeoutHandler = null;
+    private Runnable connectionTimeoutRunnable = null;
+
     public SearchFragment() {
         super(R.layout.fragment_search);
         buttonSearchParametersListener = new ButtonSearchParametersListener(this);
         fileTypeCounter = new FileTypeCounter();
         currentQuery = null;
+        connectionTimeoutHandler = new android.os.Handler(android.os.Looper.getMainLooper());
 
         toTheRightOf.put(Constants.FILE_TYPE_AUDIO, Constants.FILE_TYPE_VIDEOS);
         toTheRightOf.put(Constants.FILE_TYPE_VIDEOS, Constants.FILE_TYPE_PICTURES);
@@ -396,8 +402,55 @@ public final class SearchFragment extends AbstractFragment implements
             (index + 1), serverList.size(), server.getName(), server.getHost(), server.getPort(), pendingSearchQuery);
 
         waitingForConnection = true;
+
+        // Start connection timeout
+        startConnectionTimeout(index);
+
         Engine.instance().connectTo(serverId, server.getHost(), server.getPort());
         return true;
+    }
+
+    private void startConnectionTimeout(final int serverIndex) {
+        // Cancel any existing timeout
+        cancelConnectionTimeout();
+
+        connectionTimeoutRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (waitingForConnection && searchingAllServers) {
+                    log.warn("Connection timeout for server {}/{}. Moving to next server...",
+                        (serverIndex + 1), (serverList != null ? serverList.size() : 0));
+
+                    // Disconnect from current server (if connected)
+                    if (!Engine.instance().getCurrentServerId().isEmpty()) {
+                        Engine.instance().disconnectFrom();
+                    }
+
+                    waitingForConnection = false;
+                    currentServerIndex = serverIndex + 1;
+
+                    if (currentServerIndex < serverList.size()) {
+                        // Try next server
+                        connectToServerAtIndex(currentServerIndex);
+                    } else {
+                        // No more servers, finish
+                        log.warn("No more servers to try. Finishing multi-server search.");
+                        finishMultiServerSearch();
+                    }
+                }
+            }
+        };
+
+        connectionTimeoutHandler.postDelayed(connectionTimeoutRunnable, CONNECTION_TIMEOUT_MS);
+        log.info("Connection timeout started: {} seconds", CONNECTION_TIMEOUT_MS / 1000);
+    }
+
+    private void cancelConnectionTimeout() {
+        if (connectionTimeoutRunnable != null && connectionTimeoutHandler != null) {
+            connectionTimeoutHandler.removeCallbacks(connectionTimeoutRunnable);
+            connectionTimeoutRunnable = null;
+            log.debug("Connection timeout cancelled");
+        }
     }
 
     public void performSearchMore() {
@@ -418,6 +471,10 @@ public final class SearchFragment extends AbstractFragment implements
 
     private void cancelSearch() {
         log.info("cancel search wait res {}", awaitingResults?"YES":"NO");
+
+        // Cancel any pending connection timeout
+        cancelConnectionTimeout();
+
         if (awaitingResults || waitingForConnection || searchingAllServers) {
             awaitingResults = false;
             waitingForConnection = false;
@@ -495,6 +552,9 @@ public final class SearchFragment extends AbstractFragment implements
     }
 
     private void finishMultiServerSearch() {
+        // Cancel any pending connection timeout
+        cancelConnectionTimeout();
+
         searchingAllServers = false;
         currentServerIndex = 0;
         serverList = null;
@@ -619,6 +679,10 @@ public final class SearchFragment extends AbstractFragment implements
     public void onServerIdAlert(ServerIdAlert alert) {
         if (waitingForConnection && pendingSearchQuery != null) {
             log.info("Server connected, executing pending search: {}", pendingSearchQuery);
+
+            // Cancel the connection timeout since we connected successfully
+            cancelConnectionTimeout();
+
             getActivity().runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
