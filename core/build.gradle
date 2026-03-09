@@ -4,6 +4,16 @@ plugins {
 
 apply plugin: 'java'
 apply plugin: 'application'
+apply plugin: 'maven-publish'
+
+publishing {
+    publications {
+        maven(MavenPublication) {
+            from components.java
+        }
+    }
+}
+
 
 group = 'org.dkf.jed2k'
 version = '2.0'
