@@ -406,6 +406,9 @@ public final class SearchFragment extends AbstractFragment implements
 
         waitingForConnection = true;
 
+        // Show shimmer immediately while connecting
+        showSearchView(getView());
+
         // Update status pill
         updateStatusBar("🔍 Connessione server " + (index + 1) + "/" + serverList.size() + "…");
 
@@ -572,8 +575,9 @@ public final class SearchFragment extends AbstractFragment implements
     private void showSearchView(View view) {
         if (view == null) return;
         boolean hasResults = adapter != null && adapter.getCount() > 0;
-        if (awaitingResults && !hasResults) {
-            // No results yet — show shimmer/progress placeholder
+        boolean isSearching = awaitingResults || waitingForConnection;
+        if (isSearching && !hasResults) {
+            // Connecting to server or waiting for results, no results yet — show shimmer
             switchView(view, R.id.fragment_search_search_progress);
         } else {
             // We have results (or search is idle) — always show the list
