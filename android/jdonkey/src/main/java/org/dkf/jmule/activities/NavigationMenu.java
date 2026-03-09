@@ -103,7 +103,7 @@ public final class NavigationMenu {
             // Prep title and version
             TextView title = navViewHeader.findViewById(R.id.nav_view_header_main_title);
             TextView version = navViewHeader.findViewById(R.id.nav_view_header_main_version);
-            title.setText("Mule on Android");
+            title.setText("eMimi");
             version.setText(" v" + Constants.JED2K_VERSION_STRING);
             TextView build = navViewHeader.findViewById(R.id.nav_view_header_main_build);
             build.setText(activity.getText(R.string.build) + " " + BuildConfig.VERSION_CODE);

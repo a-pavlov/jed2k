@@ -22,7 +22,7 @@
     <!-- Important: Android is buggy with HTML, do not put HTML tags right next to text, leave a space, as it seems the text wrapping logic is considering HTML as visible text and you get premature wrapping. -->
 
     <!-- non HTML tags. -->
-    <string name="app_name">Mule on Android</string>
+    <string name="app_name">eMimi</string>
     <string name="activity_preferences_name">Settings</string>
     <string name="exit">Exit</string>
     <string name="search_label">Search</string>
@@ -35,7 +35,7 @@
     <string name="about">About</string>
     <string name="settings">Settings</string>
     <string name="files">files</string>
-    <string name="minimize_application">Minimize Mule on Android</string>
+    <string name="minimize_application">Minimize eMimi</string>
     <string name="are_you_sure_you_wanna_leave">Are you sure you want to go back to the home screen?</string>
     <string name="unknown">Unknown</string>
     <string name="open">Open</string>
@@ -109,28 +109,28 @@
     <string name="cant_resume_torrent_transfers">Cannot resume torrent transfers. Check status of "Settings" > "BitTorrent Connection Status"</string>
     <string name="confirm_download">Confirm Download</string>
     <string name="saving_to_sd_card">Saving to SD card.</string>
-    <string name="android_will_erase_files_if_frostwire_is_uninstalled">Android will erase downloaded files if Mule on Android is uninstalled.</string>
+    <string name="android_will_erase_files_if_frostwire_is_uninstalled">Android will erase downloaded files if eMimi is uninstalled.</string>
     <string name="saving_to_internal_memory">Saving to Internal Memory</string>
     <string name="saving_to_internal_memory_description">You also have an SD card (%1$s free)</string>
     <string name="device_storage">Device\'s Storage</string>
     <string name="sdcard_storage">SD\'s Storage</string>
-    <string name="storage_setting_warning">WARNING: All files saved by Mule on Android onto the SD card will be deleted BY ANDROID, not Mule on Android, if you uninstall the app.</string>
+    <string name="storage_setting_warning">WARNING: All files saved by eMimi onto the SD card will be deleted BY ANDROID, not eMimi, if you uninstall the app.</string>
     <string name="storage_setting_confirm_dialog_title">SD CARD</string>
-    <string name="storage_setting_confirm_dialog_text">I understand that all files downloaded to the SD Card by Mule on Android will be deleted BY ANDROID the moment the Mule on Android application is uninstalled from this device and I will not hold Mule on Android LLC liable for any files lost.</string>
+    <string name="storage_setting_confirm_dialog_text">I understand that all files downloaded to the SD Card by eMimi will be deleted BY ANDROID the moment the eMimi application is uninstalled from this device and I will not hold Mule on Android LLC liable for any files lost.</string>
     <string name="available">available</string>
     <string name="finishing">Finishing</string>
     <string name="app_shutdown_dlg_title">Shutdown</string>
     <string name="app_shutdown_dlg_message">This will shutdown all transfers and background services. Are you sure?</string>
     <string name="dummy_build" translatable="false">[build number]</string>
     <string name="try_other_keywords">Try fewer/different keywords</string>
-    <string name="try_frostwire_plus_for_more_results" translatable="false">Try Mule on Android for more results</string>
+    <string name="try_frostwire_plus_for_more_results" translatable="false">Try eMimi for more results</string>
     <string name="your_installation_is_complete">Your installation is complete.</string>
     <string name="thank_you">Thank you!</string>
     <string name="keep_in_touch">Keep in touch!</string>
     <string name="why_we_need_storage_permissions">Why we need storage permissions.</string>
-    <string name="why_we_need_storage_permissions_summary">Mule on Android is a file downloader app, therefore it needs to be able to access your disk.\n\nWithout your permissions Mule on Android cannot work.\n\nWant to try again?</string>
+    <string name="why_we_need_storage_permissions_summary">eMimi is a file downloader app, therefore it needs to be able to access your disk.\n\nWithout your permissions eMimi cannot work.\n\nWant to try again?</string>
     <string name="request_again">Request Again</string>
-    <string name="notify_jdonkey_is_running">Notify if Mule on Android is running</string>
+    <string name="notify_jdonkey_is_running">Notify if eMimi is running</string>
     <string name="notify_jdonkey_is_running_summary">Show a permanent Android notification with status of transfers</string>
     <string name="safe_mode">Safe mode</string>
     <string name="share_media_downloads">Publish downloads</string>
@@ -138,7 +138,7 @@
     <string name="safe_mode_summary">By disabling this checkbox you agree to see any published materials having been requested. Otherwise search results will be filtered</string>
     <string name="storage_picker_treeuri_null">No storage path was selected</string>
     <string name="storage_picker_treeuri_not_directory">The selected path is not a directory</string>
-    <string name="storage_picker_treeuri_cant_write">Mule on Android can\'t write on the selected storage path</string>
+    <string name="storage_picker_treeuri_cant_write">eMimi can\'t write on the selected storage path</string>
     <string name="storage_picker_treeuri_error">Unexpected error picking storage path</string>
     <string name="selected">selected</string>
     <string name="check_internet_connection">Check Internet connection</string>
@@ -200,7 +200,7 @@
     <string name="server_add_port">Port</string>
     <string name="server_add_descr">Descr</string>
 
-    <string name="welcome_to_mule">Welcome to Mule on Android</string>
+    <string name="welcome_to_mule">Welcome to eMimi</string>
     <string name="storage_path">Storage Path</string>
     <string name="upnp">Forward port on my router</string>
     <string name="upnp_summary">If you have router you can forward incoming port on your router. It will help to get HiID on servers and find more sources. Please check UPnP feature is activated on your router</string>

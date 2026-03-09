@@ -84,7 +84,7 @@
     <string name="storage_setting_warning">AVISO: Todos los archivos descargados por Mula en la tarjeta SD serán borrados por ANDROID si Mula es desinstalado.</string>
     <string name="device_storage">Almacenamiento del Dispositivo</string>
     <string name="saving_to_internal_memory">Guardando en la Memoria Interna</string>
-    <string name="storage_setting_confirm_dialog_text">Entiendo que todos los archivos descargados a la tarjeta SD por Mule on Android serán borrados POR ANDROID en el momento que la aplicación Mule on Android sea desinstalada de este dispositivo y no voy a mantener a Mule como responsable de archivos perdidos.</string>
+    <string name="storage_setting_confirm_dialog_text">Entiendo que todos los archivos descargados a la tarjeta SD por eMimi serán borrados POR ANDROID en el momento que la aplicación Mule on Android sea desinstalada de este dispositivo y no voy a mantener a Mule como responsable de archivos perdidos.</string>
     <string name="saving_to_sd_card">Guardando en la tarjeta SD.</string>
     <string name="app_shutdown_dlg_message">Esto cancelará todas las transferencias y servicios ejecutados en segundo plano. ¿Estás seguro?</string>
     <string name="app_shutdown_dlg_title">Cerrar</string>
@@ -98,7 +98,7 @@
     <string name="request_again">Intenta nuevamente</string>
     <string name="storage_picker_treeuri_error">Error inesperado seleccionando ruta de almacenamiento</string>
     <string name="storage_picker_treeuri_null">La ruta de almacenamiento no fue seleccionada</string>
-    <string name="storage_picker_treeuri_cant_write">Mule on Android no puede escribir en la ruta de almacenamiento seleccionada</string>
+    <string name="storage_picker_treeuri_cant_write">eMimi no puede escribir en la ruta de almacenamiento seleccionada</string>
 
     <!-- Important: Android tiene bugs con HTML, no dejes etiquetas HTML pegadas al texto, deja espacios. De otro modo android cuenta las etiquetas como parte de la longitud del texto y luego las lineas se cortan de forma prematura. -->
     <string name="selected">seleccionado</string>
