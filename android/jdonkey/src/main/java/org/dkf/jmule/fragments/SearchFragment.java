@@ -65,7 +65,8 @@ public final class SearchFragment extends AbstractFragment implements
     private SearchProgressView searchProgress;
     ButtonSearchParametersListener buttonSearchParametersListener;
     private ListView list;
-    private TextView searchStatusBar;
+    private android.widget.LinearLayout searchStatusBar;
+    private TextView searchStatusText;
     private String currentQuery;
     private final FileTypeCounter fileTypeCounter;
     private final SparseArray<Byte> toTheRightOf = new SparseArray<>(9);
@@ -197,6 +198,11 @@ public final class SearchFragment extends AbstractFragment implements
 
         list = findView(view, R.id.fragment_search_list);
         searchStatusBar = findView(view, R.id.fragment_search_status_bar);
+        searchStatusText = findView(view, R.id.fragment_search_status_text);
+        TextView statusCancel = findView(view, R.id.fragment_search_status_cancel);
+        if (statusCancel != null) {
+            statusCancel.setOnClickListener(v -> stopSearch(false));
+        }
         SwipeLayout swipe = findView(view, R.id.fragment_search_swipe);
         swipe.setOnSwipeListener(new SwipeLayout.OnSwipeListener() {
             @Override
@@ -480,8 +486,11 @@ public final class SearchFragment extends AbstractFragment implements
 
     private void cancelSearch() {
         log.info("cancel search wait res {}", awaitingResults?"YES":"NO");
+        stopSearch(true); // full cancel: also clear results
+    }
 
-        // Cancel any pending connection timeout
+    /** Stop the active search and disconnect. If clearResults=true also wipes the list. */
+    private void stopSearch(boolean clearResults) {
         cancelConnectionTimeout();
 
         if (awaitingResults || waitingForConnection || searchingAllServers) {
@@ -489,22 +498,26 @@ public final class SearchFragment extends AbstractFragment implements
             waitingForConnection = false;
             pendingSearchQuery = null;
 
-            // If we were waiting for connection and auto-disconnect was planned, disconnect now
             if ((autoDisconnectAfterSearch || searchingAllServers) && !Engine.instance().getCurrentServerId().isEmpty()) {
-                log.info("Canceling search, disconnecting from server");
+                log.info("Stopping search, disconnecting from server");
                 Engine.instance().disconnectFrom();
             }
 
-            // Reset multi-server search state
             searchingAllServers = false;
             currentServerIndex = 0;
             serverList = null;
             autoDisconnectAfterSearch = false;
 
-            adapter.clear();
-            fileTypeCounter.clear();
-            refreshFileTypeCounters(false);
-            currentQuery = null;
+            if (clearResults) {
+                adapter.clear();
+                fileTypeCounter.clear();
+                refreshFileTypeCounters(false);
+                currentQuery = null;
+            } else {
+                // keep results visible, just refresh counters
+                refreshFileTypeCounters(adapter.getCount() > 0);
+            }
+
             searchProgress.setProgressEnabled(false);
             updateStatusBar(null);
             showSearchView(getView());
@@ -591,7 +604,7 @@ public final class SearchFragment extends AbstractFragment implements
         if (message == null || message.isEmpty()) {
             searchStatusBar.setVisibility(View.GONE);
         } else {
-            searchStatusBar.setText(message);
+            if (searchStatusText != null) searchStatusText.setText(message);
             searchStatusBar.setVisibility(View.VISIBLE);
         }
     }
