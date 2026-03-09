@@ -75,12 +75,14 @@ public final class SearchFragment extends AbstractFragment implements
     private boolean awaitingResults = false;
 
     // Multi-server search management
-    private boolean waitingForConnection = false;           // Waiting for server connection
-    private String pendingSearchQuery = null;               // Query to execute after connection
-    private boolean autoDisconnectAfterSearch = false;      // Disconnect after search completes
-    private boolean searchingAllServers = false;            // Currently iterating through all servers
-    private int currentServerIndex = 0;                     // Current server index in multi-server search
-    private java.util.List<org.dkf.jed2k.protocol.server.ServerMet.ServerMetEntry> serverList = null; // List of servers to search
+    private boolean waitingForConnection = false;
+    private String pendingSearchQuery = null;
+    private boolean autoDisconnectAfterSearch = false;
+    private boolean searchingAllServers = false;
+    private int currentServerIndex = 0;
+    private int totalServersSearched = 0;       // servers that actually returned results
+    private int resultsFromLastServer = 0;      // results received from the last completed server
+    private java.util.List<org.dkf.jed2k.protocol.server.ServerMet.ServerMetEntry> serverList = null;
 
     // Connection timeout management
     private static final long CONNECTION_TIMEOUT_MS = 30000; // 30 seconds
@@ -379,6 +381,8 @@ public final class SearchFragment extends AbstractFragment implements
             }
 
             currentServerIndex = 0;
+            totalServersSearched = 0;
+            resultsFromLastServer = 0;
             searchingAllServers = true;
             pendingSearchQuery = query;
             autoDisconnectAfterSearch = true;
@@ -390,8 +394,9 @@ public final class SearchFragment extends AbstractFragment implements
             currentQuery = query;
 
             searchProgress.setProgressEnabled(true);
+            updateStatusBar(null); // hide any previous final summary
             showSearchView(getView());
-            updateStatusBar("🔍 Cercando server 1/" + serverList.size() + "…");
+            updateStatusBar("🔌 Connessione in corso server 1/" + serverList.size() + "…");
 
             // Connect to first server
             return connectToServerAtIndex(0);
@@ -415,8 +420,8 @@ public final class SearchFragment extends AbstractFragment implements
         // Show shimmer immediately while connecting
         showSearchView(getView());
 
-        // Update status pill
-        updateStatusBar("🔍 Connessione server " + (index + 1) + "/" + serverList.size() + "…");
+        // State 1: connecting
+        updateStatusBar("🔌 Connessione in corso server " + (index + 1) + "/" + serverList.size() + "…");
 
         // Start connection timeout
         startConnectionTimeout(index);
@@ -505,6 +510,8 @@ public final class SearchFragment extends AbstractFragment implements
 
             searchingAllServers = false;
             currentServerIndex = 0;
+            totalServersSearched = 0;
+            resultsFromLastServer = 0;
             serverList = null;
             autoDisconnectAfterSearch = false;
 
@@ -514,7 +521,6 @@ public final class SearchFragment extends AbstractFragment implements
                 refreshFileTypeCounters(false);
                 currentQuery = null;
             } else {
-                // keep results visible, just refresh counters
                 refreshFileTypeCounters(adapter.getCount() > 0);
             }
 
@@ -528,6 +534,7 @@ public final class SearchFragment extends AbstractFragment implements
         // Always append incoming results immediately — never clear between servers
         if (awaitingResults) {
             awaitingResults = false;
+            resultsFromLastServer = alert.getResults().size();
             adapter.addResults(alert.getResults(), alert.isHasMoreResults());
             for (SearchEntry entry : alert.getResults()) {
                 fileTypeCounter.increment(MediaType.getMediaTypeForExtension(
@@ -538,34 +545,39 @@ public final class SearchFragment extends AbstractFragment implements
         adapter.setFileType(ConfigurationManager.instance().getLastMediaTypeFilter());
         refreshFileTypeCounters(true);
 
-        // Show results list immediately (even while more servers are being queried)
+        // Show results list immediately
         showSearchView(getView());
 
         if (searchingAllServers && serverList != null) {
-            log.info("Received {} results from server {}/{} — total so far: {}",
-                    alert.getResults().size(), (currentServerIndex + 1), serverList.size(),
-                    adapter.getTotalCount());
+            totalServersSearched++;
+            final int completedIdx = currentServerIndex;
+            final int total = serverList.size();
+            final int foundHere = resultsFromLastServer;
 
-            // Disconnect from current server asynchronously
+            // State 3: search finished on this server
+            updateStatusBar("🔎 Trovati " + foundHere + " risultati dal server " + (completedIdx + 1) + "/" + total);
+
             Engine.instance().disconnectFrom();
             currentServerIndex++;
 
             if (currentServerIndex < serverList.size()) {
-                // Update status pill: keep searching next server in background
-                final int idx = currentServerIndex;
-                final int total = serverList.size();
-                updateStatusBar("🔍 Cercando server " + (idx + 1) + "/" + total + "…");
-                connectToServerAtIndex(currentServerIndex);
+                // After a brief pause showing the "found X" message, move to next server
+                final int nextIdx = currentServerIndex;
+                connectionTimeoutHandler.postDelayed(() -> {
+                    if (searchingAllServers) {
+                        connectToServerAtIndex(nextIdx);
+                    }
+                }, 1200);
             } else {
-                // All servers done
-                log.info("Completed all {} servers. Total results: {}", serverList.size(), adapter.getTotalCount());
-                finishMultiServerSearch();
+                // All servers done — show final permanent status after brief pause
+                connectionTimeoutHandler.postDelayed(() -> {
+                    if (searchingAllServers) finishMultiServerSearch();
+                }, 1200);
             }
         } else {
-            // Single server or DHT search — done
+            // Single server or DHT — done
             searchProgress.setProgressEnabled(false);
             updateStatusBar(null);
-
             if (autoDisconnectAfterSearch) {
                 autoDisconnectAfterSearch = false;
                 Engine.instance().disconnectFrom();
@@ -575,13 +587,17 @@ public final class SearchFragment extends AbstractFragment implements
 
     private void finishMultiServerSearch() {
         cancelConnectionTimeout();
+        final int serversSearched = totalServersSearched;
+        final int totalResults = adapter != null ? adapter.getTotalCount() : 0;
         searchingAllServers = false;
         currentServerIndex = 0;
+        totalServersSearched = 0;
         serverList = null;
         pendingSearchQuery = null;
         autoDisconnectAfterSearch = false;
         searchProgress.setProgressEnabled(false);
-        updateStatusBar(null);
+        // Final permanent status — no spinner, no cancel
+        updateStatusBarFinal("✔ Ricerca su " + serversSearched + " server · " + totalResults + " risultati totali");
         showSearchView(getView());
     }
 
@@ -605,8 +621,24 @@ public final class SearchFragment extends AbstractFragment implements
             searchStatusBar.setVisibility(View.GONE);
         } else {
             if (searchStatusText != null) searchStatusText.setText(message);
+            // ensure spinner and cancel are visible (active search mode)
+            View spinner = searchStatusBar.findViewById(R.id.fragment_search_status_spinner);
+            View cancel  = searchStatusBar.findViewById(R.id.fragment_search_status_cancel);
+            if (spinner != null) spinner.setVisibility(View.VISIBLE);
+            if (cancel  != null) cancel.setVisibility(View.VISIBLE);
             searchStatusBar.setVisibility(View.VISIBLE);
         }
+    }
+
+    /** Show a permanent summary pill — no spinner, no cancel button. */
+    private void updateStatusBarFinal(String message) {
+        if (searchStatusBar == null) return;
+        if (searchStatusText != null) searchStatusText.setText(message);
+        View spinner = searchStatusBar.findViewById(R.id.fragment_search_status_spinner);
+        View cancel  = searchStatusBar.findViewById(R.id.fragment_search_status_cancel);
+        if (spinner != null) spinner.setVisibility(View.GONE);
+        if (cancel  != null) cancel.setVisibility(View.GONE);
+        searchStatusBar.setVisibility(View.VISIBLE);
     }
 
     private void switchView(View v, int id) {
@@ -716,16 +748,15 @@ public final class SearchFragment extends AbstractFragment implements
     public void onServerIdAlert(ServerIdAlert alert) {
         if (waitingForConnection && pendingSearchQuery != null) {
             log.info("Server connected, executing pending search: {}", pendingSearchQuery);
-
-            // Cancel the connection timeout since we connected successfully
             cancelConnectionTimeout();
-
             getActivity().runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
                     waitingForConnection = false;
-                    // Don't reset pendingSearchQuery here - we need it for subsequent servers
-                    // It will be reset in finishMultiServerSearch() when all servers are done
+                    // State 2: connected, now searching
+                    if (searchingAllServers && serverList != null) {
+                        updateStatusBar("✅ Connesso. Ricerca sul server " + (currentServerIndex + 1) + "/" + serverList.size() + "…");
+                    }
                     executeServerSearch(pendingSearchQuery);
                 }
             });

@@ -168,7 +168,7 @@ public class ServersFragment extends AbstractFragment implements MainFragment, A
     private void handleServerMessage(final String id, final String msg) {
         log.info("server {} message {}", id, msg);
         if (ConfigurationManager.instance().getBoolean(Constants.PREF_KEY_SHOW_SERVER_MSG)) {
-            UIUtils.showShortMessage(getActivity(), msg);
+            //UIUtils.showShortMessage(getActivity(), msg);
         }
     }
 
