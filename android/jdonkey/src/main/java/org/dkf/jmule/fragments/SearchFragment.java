@@ -65,6 +65,7 @@ public final class SearchFragment extends AbstractFragment implements
     private SearchProgressView searchProgress;
     ButtonSearchParametersListener buttonSearchParametersListener;
     private ListView list;
+    private TextView searchStatusBar;
     private String currentQuery;
     private final FileTypeCounter fileTypeCounter;
     private final SparseArray<Byte> toTheRightOf = new SparseArray<>(9);
@@ -195,6 +196,7 @@ public final class SearchFragment extends AbstractFragment implements
         });
 
         list = findView(view, R.id.fragment_search_list);
+        searchStatusBar = findView(view, R.id.fragment_search_status_bar);
         SwipeLayout swipe = findView(view, R.id.fragment_search_swipe);
         swipe.setOnSwipeListener(new SwipeLayout.OnSwipeListener() {
             @Override
@@ -383,6 +385,7 @@ public final class SearchFragment extends AbstractFragment implements
 
             searchProgress.setProgressEnabled(true);
             showSearchView(getView());
+            updateStatusBar("🔍 Cercando server 1/" + serverList.size() + "…");
 
             // Connect to first server
             return connectToServerAtIndex(0);
@@ -402,6 +405,9 @@ public final class SearchFragment extends AbstractFragment implements
             (index + 1), serverList.size(), server.getName(), server.getHost(), server.getPort(), pendingSearchQuery);
 
         waitingForConnection = true;
+
+        // Update status pill
+        updateStatusBar("🔍 Connessione server " + (index + 1) + "/" + serverList.size() + "…");
 
         // Start connection timeout
         startConnectionTimeout(index);
@@ -497,54 +503,54 @@ public final class SearchFragment extends AbstractFragment implements
             refreshFileTypeCounters(false);
             currentQuery = null;
             searchProgress.setProgressEnabled(false);
+            updateStatusBar(null);
             showSearchView(getView());
         }
     }
 
     private void searchCompleted(final SearchResultAlert alert) {
+        // Always append incoming results immediately — never clear between servers
         if (awaitingResults) {
             awaitingResults = false;
             adapter.addResults(alert.getResults(), alert.isHasMoreResults());
-
-            // temporary solution, next use filter by hash to support related search
             for (SearchEntry entry : alert.getResults()) {
-                fileTypeCounter.increment(MediaType.getMediaTypeForExtension(FilenameUtils.getExtension(entry.getFileName())));
+                fileTypeCounter.increment(MediaType.getMediaTypeForExtension(
+                        FilenameUtils.getExtension(entry.getFileName())));
             }
         }
 
         adapter.setFileType(ConfigurationManager.instance().getLastMediaTypeFilter());
         refreshFileTypeCounters(true);
 
-        // Check if we are searching all servers
+        // Show results list immediately (even while more servers are being queried)
+        showSearchView(getView());
+
         if (searchingAllServers && serverList != null) {
-            log.info("Received {} results from server {}/{}",
-                alert.getResults().size(), (currentServerIndex + 1), serverList.size());
+            log.info("Received {} results from server {}/{} — total so far: {}",
+                    alert.getResults().size(), (currentServerIndex + 1), serverList.size(),
+                    adapter.getTotalCount());
 
-            // Disconnect from current server
-            log.info("Disconnecting from server {}/{}...", (currentServerIndex + 1), serverList.size());
+            // Disconnect from current server asynchronously
             Engine.instance().disconnectFrom();
-
-            // Move to next server
             currentServerIndex++;
 
             if (currentServerIndex < serverList.size()) {
-                // More servers to search, connect to next one
-                log.info("Moving to next server ({}/{})...", (currentServerIndex + 1), serverList.size());
+                // Update status pill: keep searching next server in background
+                final int idx = currentServerIndex;
+                final int total = serverList.size();
+                updateStatusBar("🔍 Cercando server " + (idx + 1) + "/" + total + "…");
                 connectToServerAtIndex(currentServerIndex);
             } else {
-                // All servers searched, finish
-                log.info("Completed searching all {} servers. Total results: {}",
-                    serverList.size(), adapter.getTotalCount());
+                // All servers done
+                log.info("Completed all {} servers. Total results: {}", serverList.size(), adapter.getTotalCount());
                 finishMultiServerSearch();
             }
         } else {
-            // Single server search or DHT search
+            // Single server or DHT search — done
             searchProgress.setProgressEnabled(false);
-            showSearchView(getView());
+            updateStatusBar(null);
 
-            // Disconnect from server if we auto-connected for this search
             if (autoDisconnectAfterSearch) {
-                log.info("Auto-disconnecting from server after search completion");
                 autoDisconnectAfterSearch = false;
                 Engine.instance().disconnectFrom();
             }
@@ -552,23 +558,37 @@ public final class SearchFragment extends AbstractFragment implements
     }
 
     private void finishMultiServerSearch() {
-        // Cancel any pending connection timeout
         cancelConnectionTimeout();
-
         searchingAllServers = false;
         currentServerIndex = 0;
         serverList = null;
         pendingSearchQuery = null;
         autoDisconnectAfterSearch = false;
         searchProgress.setProgressEnabled(false);
+        updateStatusBar(null);
         showSearchView(getView());
     }
 
     private void showSearchView(View view) {
-        if (awaitingResults) {
+        if (view == null) return;
+        boolean hasResults = adapter != null && adapter.getCount() > 0;
+        if (awaitingResults && !hasResults) {
+            // No results yet — show shimmer/progress placeholder
             switchView(view, R.id.fragment_search_search_progress);
         } else {
+            // We have results (or search is idle) — always show the list
             switchView(view, R.id.fragment_search_list);
+        }
+    }
+
+    /** Show the status pill with a message, or hide it if message is null/empty. */
+    private void updateStatusBar(String message) {
+        if (searchStatusBar == null) return;
+        if (message == null || message.isEmpty()) {
+            searchStatusBar.setVisibility(View.GONE);
+        } else {
+            searchStatusBar.setText(message);
+            searchStatusBar.setVisibility(View.VISIBLE);
         }
     }
 

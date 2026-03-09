@@ -78,17 +78,19 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
+        <!-- Stack: list always visible; shimmer/empty-state shown only when list is empty -->
         <FrameLayout
             android:id="@+id/fragment_search_framelayout"
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
+            <!-- shimmer / empty state shown while no results yet -->
             <org.dkf.jmule.views.SearchProgressView
                 android:id="@+id/fragment_search_search_progress"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
 
-            <!-- Card-based result list -->
+            <!-- Card-based result list — always on top once we have results -->
             <ListView
                 android:id="@+id/fragment_search_list"
                 android:layout_width="match_parent"
@@ -99,8 +101,25 @@
                 android:fastScrollEnabled="true"
                 android:listSelector="@color/transparent"
                 android:paddingTop="4dp"
-                android:paddingBottom="4dp"
+                android:paddingBottom="64dp"
                 android:clipToPadding="false" />
+
+            <!-- Slim "searching…" pill overlay at the bottom — visible only while active search -->
+            <TextView
+                android:id="@+id/fragment_search_status_bar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/search_status_pill"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:text=""
+                android:visibility="gone" />
 
         </FrameLayout>
     </org.dkf.jmule.views.SwipeLayout>
