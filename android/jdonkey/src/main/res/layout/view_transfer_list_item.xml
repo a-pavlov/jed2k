@@ -18,151 +18,123 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 -->
+<!-- Modern card-style transfer group item -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/transfers_listview_item_background_selector"
-    android:baselineAligned="false"
-    android:orientation="horizontal"
-    android:paddingBottom="1px"
-    android:paddingTop="1px" >
-
-    <FrameLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="@color/body_background_gray"
-        android:gravity="center|center_vertical"
-        android:paddingBottom="20dp"
-        android:paddingLeft="5dp"
-        android:paddingRight="5dp"
-        android:paddingTop="20dp" >
-
-        <ImageView
-            android:id="@+id/view_transfer_list_item_group_indicator"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center|center_vertical"
-            android:contentDescription="@null"
-            android:scaleType="fitCenter"
-            android:src="@drawable/transfer_menuitem_plus" />
-
-        <ImageView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center|center_vertical"
-            android:contentDescription="@null"
-            android:scaleType="fitCenter" />
-    </FrameLayout>
+    android:orientation="vertical"
+    android:padding="6dp">
 
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
+        android:background="@drawable/card_background"
+        android:elevation="2dp"
         android:orientation="vertical"
-        android:layout_gravity="center_vertical"
-        android:paddingLeft="8dp"
-        android:paddingRight="8dp"
-        android:paddingTop="6dp"
-        android:paddingBottom="6dp">
+        android:padding="14dp">
 
-        <TextView
-            android:id="@+id/view_transfer_list_item_title"
-            style="@style/TransfersList.Item.Title"
+        <!-- Top row: expand icon + title -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/dummy_title" />
-
-        <ProgressBar
-            android:id="@+id/view_transfer_list_item_progress"
-            android:layout_width="fill_parent"
-            android:layout_height="5dp"
-            android:layout_below="@id/view_transfer_list_item_title"
-            android:indeterminateOnly="false"
-            android:progressDrawable="@drawable/transfer_progress_horizontal"
-            android:layout_marginTop="5dp"
-            android:layout_marginBottom="5dp" />
-
-        <LinearLayout
             android:orientation="horizontal"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginBottom="1dp">
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:id="@+id/view_transfer_list_item_group_indicator"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="10dp"
+                android:contentDescription="@null"
+                android:scaleType="fitCenter"
+                android:src="@drawable/transfer_menuitem_plus" />
 
             <TextView
+                android:id="@+id/view_transfer_list_item_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="@color/nonna_text_dark"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:text="@string/dummy_title" />
+        </LinearLayout>
+
+        <!-- Progress bar -->
+        <ProgressBar
+            android:id="@+id/view_transfer_list_item_progress"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="8dp"
+            android:indeterminateOnly="false"
+            android:progressDrawable="@drawable/transfer_progress_horizontal" />
+
+        <!-- Bottom row: status + size + speed + seeds -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <!-- Status chip -->
+            <TextView
                 android:id="@+id/view_transfer_list_item_status"
-                style="@style/TransfersList.Item.Status"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_below="@id/view_transfer_list_item_title"
-                android:text="@string/dummy_status"
-                android:foregroundGravity="left" />
+                android:paddingLeft="8dp"
+                android:paddingRight="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:background="@drawable/badge_extension_background"
+                android:textSize="11sp"
+                android:textColor="@color/nonna_star_pale"
+                android:text="@string/dummy_status" />
 
-            <LinearLayout
-                android:orientation="horizontal"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:foregroundGravity="right"
-                android:gravity="right">
-<!--
-                <TextView
-                    android:id="@+id/view_transfer_list_item_hash"
-                    style="@style/TransfersList.Item.Status"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/dummy_peers"
-                    android:layout_marginRight="4dp" />
-                <TextView
-                    style="@style/TransfersList.Item.Status"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text=":" />
-                    -->
-                <TextView
-                    android:id="@+id/view_transfer_list_item_seeds"
-                    style="@style/TransfersList.Item.Status"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+            <!-- Spacer -->
+            <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
 
-                    android:text="@string/dummy_seeds"
-                    android:layout_marginLeft="4dp" />
-            </LinearLayout>
-
+            <!-- Seeds -->
+            <TextView
+                android:id="@+id/view_transfer_list_item_seeds"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="11sp"
+                android:textColor="@color/nonna_fire_orange"
+                android:layout_marginEnd="8dp"
+                android:text="@string/dummy_seeds" />
 
         </LinearLayout>
 
+        <!-- Second info row: size + speed -->
         <LinearLayout
-            android:orientation="horizontal"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="6dp">
 
             <TextView
                 android:id="@+id/view_transfer_list_item_size"
-                style="@style/TransferListItemSize"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-
+                android:textSize="12sp"
+                android:textColor="@color/nonna_night_medium"
+                android:textStyle="bold"
                 android:text="@string/dummy_size" />
+
+            <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
 
             <TextView
                 android:id="@+id/view_transfer_list_item_speed"
-                style="@style/TransfersList.Item.Status"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:textColor="@color/nonna_star_warm"
+                android:text="@string/dummy_speed" />
 
-                android:text="@string/dummy_speed"
-                android:gravity="right" />
         </LinearLayout>
 
     </LinearLayout>
-<!---
-    <ImageButton
-        android:id="@+id/view_transfer_list_item_button_play"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center|center_vertical"
-        android:background="@null"
-        android:contentDescription="@null"
-        android:scaleType="fitCenter"
-        android:src="@drawable/browse_peer_play_icon" />
--->
+
 </LinearLayout>

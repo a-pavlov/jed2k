@@ -18,6 +18,7 @@
 
 package org.dkf.jmule.views;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Paint;
 import android.os.Parcelable;
@@ -25,19 +26,18 @@ import android.util.AttributeSet;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 import org.dkf.jmule.Constants;
 import org.dkf.jmule.R;
 import org.dkf.jmule.util.UIUtils;
 
 /**
- * @author gubatron
- * @author aldenml
+ * Search progress view with shimmer skeleton loading instead of a spinner.
  */
 public class SearchProgressView extends LinearLayout {
 
-    private ProgressBar progressbar;
+    private LinearLayout shimmerContainer;
+    private LinearLayout feedbackContainer;
     private Button buttonCancel;
     private TextView textNoResults;
     private TextView textTryOtherKeywords;
@@ -45,6 +45,7 @@ public class SearchProgressView extends LinearLayout {
 
     private boolean progressEnabled;
     private CurrentQueryReporter currentQueryReporter;
+    private ValueAnimator shimmerAnimator;
 
     public SearchProgressView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -59,7 +60,6 @@ public class SearchProgressView extends LinearLayout {
     public void setProgressEnabled(boolean enabled) {
         if (this.progressEnabled != enabled) {
             this.progressEnabled = enabled;
-
             if (enabled) {
                 startProgress();
             } else {
@@ -73,74 +73,89 @@ public class SearchProgressView extends LinearLayout {
     }
 
     public void showRetryViews() {
-        if (textTryOtherKeywords != null) {
-            textTryOtherKeywords.setVisibility(View.VISIBLE);
-        }
-
+        if (textTryOtherKeywords != null) textTryOtherKeywords.setVisibility(View.VISIBLE);
         if (Constants.IS_GOOGLE_PLAY_DISTRIBUTION && textTryFrostWirePlus != null) {
             textTryFrostWirePlus.setVisibility(View.VISIBLE);
         }
     }
 
     public void hideRetryViews() {
-        if (textTryOtherKeywords != null) {
-            textTryOtherKeywords.setVisibility(View.GONE);
-        }
-
-        if (textTryFrostWirePlus != null) {
-            textTryFrostWirePlus.setVisibility(View.GONE);
-        }
+        if (textTryOtherKeywords != null) textTryOtherKeywords.setVisibility(View.GONE);
+        if (textTryFrostWirePlus != null) textTryFrostWirePlus.setVisibility(View.GONE);
     }
 
     @Override
     protected void onFinishInflate() {
         super.onFinishInflate();
-
         View.inflate(getContext(), R.layout.view_search_progress, this);
+        if (isInEditMode()) return;
 
-        if (isInEditMode()) {
-            return;
+        shimmerContainer = findViewById(R.id.view_search_progress_shimmer_container);
+        feedbackContainer = findViewById(R.id.view_search_progress_feedback_container);
+        buttonCancel = findViewById(R.id.view_search_progress_button_cancel);
+        textNoResults = findViewById(R.id.view_search_progress_text_no_results_feedback);
+        textTryOtherKeywords = findViewById(R.id.view_search_progress_try_other_keywords);
+        textTryFrostWirePlus = findViewById(R.id.view_search_progress_try_frostwire_plus);
+
+        if (textTryFrostWirePlus != null) {
+            textTryFrostWirePlus.setPaintFlags(textTryFrostWirePlus.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
         }
-
-        progressbar = (ProgressBar) findViewById(R.id.view_search_progress_progressbar);
-        buttonCancel = (Button) findViewById(R.id.view_search_progress_button_cancel);
-        textNoResults = (TextView) findViewById(R.id.view_search_progress_text_no_results_feedback);
-        textTryOtherKeywords = (TextView) findViewById(R.id.view_search_progress_try_other_keywords);
-
-        textTryFrostWirePlus = (TextView) findViewById(R.id.view_search_progress_try_frostwire_plus);
-        textTryFrostWirePlus.setPaintFlags(textTryFrostWirePlus.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
-
         if (Constants.IS_GOOGLE_PLAY_DISTRIBUTION && textTryFrostWirePlus != null) {
             initTryFrostWirePlusListener();
         }
     }
 
     private void initTryFrostWirePlusListener() {
-        textTryFrostWirePlus.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                UIUtils.openURL(getContext(), "www.google.com&context=retryNoSearchResults");
-            }
-        });
+        textTryFrostWirePlus.setOnClickListener(v ->
+                UIUtils.openURL(getContext(), "www.google.com&context=retryNoSearchResults"));
     }
 
     private void startProgress() {
-        progressbar.setVisibility(View.VISIBLE);
-        buttonCancel.setText(android.R.string.cancel);
-        textNoResults.setVisibility(View.GONE);
+        // Show shimmer, hide feedback
+        if (shimmerContainer != null) shimmerContainer.setVisibility(View.VISIBLE);
+        if (feedbackContainer != null) feedbackContainer.setVisibility(View.GONE);
+        if (textNoResults != null) textNoResults.setVisibility(View.GONE);
         hideRetryViews();
+        startShimmerAnimation();
     }
 
     private void stopProgress() {
-        progressbar.setVisibility(View.GONE);
-        buttonCancel.setText(R.string.retry_search);
-        textNoResults.setVisibility(View.VISIBLE);
+        stopShimmerAnimation();
+        // Hide shimmer, show feedback
+        if (shimmerContainer != null) shimmerContainer.setVisibility(View.GONE);
+        if (feedbackContainer != null) feedbackContainer.setVisibility(View.VISIBLE);
+        if (textNoResults != null) textNoResults.setVisibility(View.VISIBLE);
+        if (buttonCancel != null) buttonCancel.setText(R.string.retry_search);
 
-        if (currentQueryReporter.getCurrentQuery() != null) {
+        if (currentQueryReporter != null && currentQueryReporter.getCurrentQuery() != null) {
             showRetryViews();
         } else {
             hideRetryViews();
         }
+    }
+
+    /** Pulse alpha on shimmer cards to simulate glow sweep */
+    private void startShimmerAnimation() {
+        if (shimmerContainer == null) return;
+        stopShimmerAnimation();
+        shimmerAnimator = ValueAnimator.ofFloat(0.4f, 1.0f);
+        shimmerAnimator.setDuration(900);
+        shimmerAnimator.setRepeatMode(ValueAnimator.REVERSE);
+        shimmerAnimator.setRepeatCount(ValueAnimator.INFINITE);
+        shimmerAnimator.addUpdateListener(anim -> {
+            if (shimmerContainer != null) {
+                shimmerContainer.setAlpha((float) anim.getAnimatedValue());
+            }
+        });
+        shimmerAnimator.start();
+    }
+
+    private void stopShimmerAnimation() {
+        if (shimmerAnimator != null) {
+            shimmerAnimator.cancel();
+            shimmerAnimator = null;
+        }
+        if (shimmerContainer != null) shimmerContainer.setAlpha(1f);
     }
 
     @Override

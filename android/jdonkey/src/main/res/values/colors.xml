@@ -20,111 +20,108 @@
 -->
 <resources>
 
-    <!-- Basic colors -->
-    <color name="basic_white">@android:color/white</color>
-    <color name="basic_blue">#ff38536a</color>
-    <color name="basic_blue_highlight">#ff33b5e5</color>
-    <color name="basic_blue_highlight_dark">#2e9ec7</color>
-    <color name="basic_blue_darker_highlight">#2e9ec7</color>
-    <color name="basic_blue_transparent">#642889AC</color>
-    <color name="basic_blue_dark">#264053</color>
-    <color name="basic_blue_dark_highlight">#21313f</color>
-    <color name="basic_gray">#ffeceff1</color>
-    <color name="basic_gray_lighter">#f5f5f7f8</color>
-    <color name="basic_yellow">#ffe16a</color>
+    <!-- ========== WARM "NONNA" PALETTE ========== -->
+    <!-- Night-sky deep blues -->
+    <color name="nonna_night_deep">#1A1F3C</color>
+    <color name="nonna_night_medium">#252B4A</color>
+    <color name="nonna_night_light">#2E3561</color>
+    <!-- Warm star yellows -->
+    <color name="nonna_star_gold">#F5C842</color>
+    <color name="nonna_star_warm">#E8B830</color>
+    <color name="nonna_star_pale">#FDE8A0</color>
+    <!-- Fireplace reds/oranges -->
+    <color name="nonna_fire_red">#C0392B</color>
+    <color name="nonna_fire_orange">#E07030</color>
+    <color name="nonna_ember">#A93226</color>
+    <!-- Warm neutrals / paper -->
+    <color name="nonna_paper">#F9F3E8</color>
+    <color name="nonna_paper_dark">#EFE4CE</color>
+    <color name="nonna_text_dark">#1A1F3C</color>
+    <color name="nonna_text_medium">#4A5080</color>
+    <color name="nonna_text_light">#8A90B8</color>
+    <color name="nonna_divider">#D5CCB8</color>
+    <color name="nonna_card_bg">#FFFFFF</color>
+    <color name="nonna_card_shadow">#1A1A1A</color>
+
+    <!-- ========== LEGACY NAME MAPPINGS (keep for code references) ========== -->
+    <color name="basic_white">#FFFFFFFF</color>
+    <color name="basic_blue">@color/nonna_night_medium</color>
+    <color name="basic_blue_highlight">@color/nonna_star_gold</color>
+    <color name="basic_blue_highlight_dark">@color/nonna_star_warm</color>
+    <color name="basic_blue_darker_highlight">@color/nonna_star_warm</color>
+    <color name="basic_blue_transparent">#642E3561</color>
+    <color name="basic_blue_dark">@color/nonna_night_deep</color>
+    <color name="basic_blue_dark_highlight">@color/nonna_night_medium</color>
+    <color name="basic_gray">#FFECEFF1</color>
+    <color name="basic_gray_lighter">@color/nonna_paper</color>
+    <color name="basic_yellow">@color/nonna_star_gold</color>
     <color name="basic_green">#0FC486</color>
-    <color name="basic_green_dark">#05a751</color>
-    <color name="basic_gray_light">#F2F2F2</color>
-    <color name="basic_gray_medium">#e7e7e7</color>
-    <color name="basic_gray_dark">#b5b5b5</color>
-    <color name="basic_gray_text_dark">#2b2b2b</color>
-    <color name="basic_gray_text_medium">#686868</color>
-    <color name="basic_gray_text_light">#b5b5b5</color>
+    <color name="basic_green_dark">#05A751</color>
+    <color name="basic_gray_light">@color/nonna_paper</color>
+    <color name="basic_gray_medium">@color/nonna_paper_dark</color>
+    <color name="basic_gray_dark">#B5B5B5</color>
+    <color name="basic_gray_text_dark">@color/nonna_text_dark</color>
+    <color name="basic_gray_text_medium">@color/nonna_text_medium</color>
+    <color name="basic_gray_text_light">@color/nonna_text_light</color>
 
     <!-- General app colors -->
-    <color name="app_text_secondary_dark">#4d4d4d</color>
-    <color name="action_bar_background">@color/basic_blue</color>
-    <color name="body_background_white">@color/basic_white</color>
-    <color name="body_background_gray">@color/basic_gray</color>
-    <color name="body_background_gray_light">@color/basic_gray_lighter</color>
+    <color name="app_text_secondary_dark">#4A5080</color>
+    <color name="action_bar_background">@color/nonna_night_medium</color>
+    <color name="body_background_white">@color/nonna_paper</color>
+    <color name="body_background_gray">@color/nonna_paper_dark</color>
+    <color name="body_background_gray_light">@color/nonna_paper</color>
 
     <!-- GENERAL APP COLORS -->
-    <!-- Background Colors -->
-    <color name="app_background_white">@color/basic_white</color>
-    <color name="app_background">@color/basic_blue</color>
-    <color name="app_background_dark">@color/basic_blue_dark</color>
-    <color name="app_background_dark_highlight">@color/basic_blue_dark_highlight</color>
-    <color name="app_background_body_light">@color/basic_gray_light</color>
-    <color name="app_background_body_dark">@color/basic_gray_medium</color>
-    <color name="app_toolbar_background">@color/basic_blue</color>
-    <color name="app_toolbar_background_bottom">@color/basic_blue_dark_highlight</color>
-    <color name="app_selection_background">@color/basic_gray_light</color>
-    <color name="app_rich_notification_background">@color/basic_yellow</color>
-    <color name="app_browse_thumbnail_background">@color/basic_gray_medium</color>
-    <color name="app_grid_selected_background">@color/basic_blue_transparent</color>
+    <color name="app_background_white">@color/nonna_paper</color>
+    <color name="app_background">@color/nonna_night_medium</color>
+    <color name="app_background_dark">@color/nonna_night_deep</color>
+    <color name="app_background_dark_highlight">@color/nonna_night_medium</color>
+    <color name="app_background_body_light">@color/nonna_paper</color>
+    <color name="app_background_body_dark">@color/nonna_paper_dark</color>
+    <color name="app_toolbar_background">@color/nonna_night_medium</color>
+    <color name="app_toolbar_background_bottom">@color/nonna_night_deep</color>
+    <color name="app_selection_background">@color/nonna_paper_dark</color>
+    <color name="app_rich_notification_background">@color/nonna_star_gold</color>
+    <color name="app_browse_thumbnail_background">@color/nonna_paper_dark</color>
+    <color name="app_grid_selected_background">#642E3561</color>
 
-    <!-- Other colors (old) -->
-    <color name="frostwire_light_blue">#ff7adafa</color>
+    <!-- Other legacy colors -->
+    <color name="frostwire_light_blue">@color/nonna_star_pale</color>
+    <color name="app_dark_blue">@color/nonna_night_deep</color>
+    <color name="app_dark_blue_highlight">@color/nonna_night_medium</color>
+    <color name="app_dark_blue_selector">@color/nonna_night_light</color>
+    <color name="app_light_background">@color/nonna_paper</color>
+    <color name="app_highlight_text">@color/nonna_star_gold</color>
+    <color name="app_list_cell_line">@color/nonna_divider</color>
+    <color name="app_menu_item_line">@color/nonna_night_deep</color>
+    <color name="app_light_gray_text">@color/nonna_text_light</color>
+    <color name="app_dark_grey_text">@color/nonna_text_medium</color>
 
-    <!-- General application colors -->
-    <color name="app_dark_blue">#ff264053</color>
-    <color name="app_dark_blue_highlight">#ff21313f</color>
-    <color name="app_dark_blue_selector">#ff233d4e</color>
-    <color name="app_light_background">#fff8f8f8</color>
-    <color name="app_highlight_text">#ff33b5e5</color>
-    <color name="app_list_cell_line">#ffeceff1</color>
-    <color name="app_menu_item_line">#ff1d2934</color>
-    <color name="app_light_gray_text">#d9d9d9</color>
-    <color name="app_dark_grey_text">#ff737373</color>
-
-    <color name="browse_peer_listview_item_inactive_foreground">@color/app_dark_grey_text</color>
-
-    <color name="warning_red">#ffff0000</color>
-
+    <color name="browse_peer_listview_item_inactive_foreground">@color/nonna_text_medium</color>
+    <color name="warning_red">@color/nonna_fire_red</color>
     <color name="transparent">#00000000</color>
-
-    <!-- Black -->
-    <color name="black">#ff000000</color>
-
-    <!-- White -->
-    <color name="white">#ffffffff</color>
-
-    <!-- Transparent black -->
-
-    <!-- Transparent white -->
-
-    <!-- Dark transparent color -->
-
-    <!-- A darkish color used for the action bar -->
-
-    <!-- A light, Holo shade of blue -->
-
-    <!-- A light, transparent Holo shade of blue -->
-
-    <!-- A light Holo shade of green -->
-
-    <!-- A light Holo shade of red -->
-
-    <!-- A Holo shade of purple -->
-
-    <!-- A light Holo shade of orange -->
-
-    <!-- A dark Holo shade of orange -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
 
     <!-- Text Colors -->
-    <color name="app_text_primary">@color/basic_gray_text_dark</color>
-    <color name="app_text_secondary">@color/basic_gray_text_medium</color>
-    <color name="app_text_disabled">@color/basic_gray_text_light</color>
+    <color name="app_text_primary">@color/nonna_text_dark</color>
+    <color name="app_text_secondary">@color/nonna_text_medium</color>
+    <color name="app_text_disabled">@color/nonna_text_light</color>
     <color name="app_text_white">@color/basic_white</color>
-    <color name="app_text_light">@color/basic_gray_text_light</color>
-    <color name="app_text_highlight">@color/basic_blue_highlight_dark</color>
-    <color name="app_text_wizard">#abb3bc</color>
-    <color name="app_text_wizard_dark">#ff6f7d88</color>
+    <color name="app_text_light">@color/nonna_text_light</color>
+    <color name="app_text_highlight">@color/nonna_star_warm</color>
+    <color name="app_text_wizard">@color/nonna_text_light</color>
+    <color name="app_text_wizard_dark">@color/nonna_text_medium</color>
 
-    <!-- Other colors (old) -->
-    <color name="frostwire_orange">#ffe9a54c</color>
-    <color name="frostwire_gray_explanation_text">#abb3bc</color>
-    <color name="frostwire_gray_explanation_text_dark">#ff6f7d88</color>
-    <!-- The action bar title color -->
+    <!-- Other legacy -->
+    <color name="frostwire_orange">@color/nonna_fire_orange</color>
+    <color name="frostwire_gray_explanation_text">@color/nonna_text_light</color>
+    <color name="frostwire_gray_explanation_text_dark">@color/nonna_text_medium</color>
     <color name="action_bar_title">@color/white</color>
+
+    <!-- Bottom nav bar -->
+    <color name="bottom_nav_background">@color/nonna_night_deep</color>
+    <color name="bottom_nav_selected">@color/nonna_star_gold</color>
+    <color name="bottom_nav_unselected">@color/nonna_text_light</color>
+
 </resources>

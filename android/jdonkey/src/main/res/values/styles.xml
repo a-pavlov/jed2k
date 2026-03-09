@@ -471,9 +471,14 @@
         <item name="android:minWidth">0dp</item>
         <item name="android:padding">10dp</item>
         <item name="android:scaleType">centerInside</item>
+        <item name="android:tint">@color/white</item>
     </style>
 
     <style name="ToolbarStyle" parent="@style/Widget.AppCompat.Toolbar">
+        <item name="android:background">@color/nonna_night_medium</item>
+    </style>
+
+    <!--style name="ToolbarStyle" parent="@style/Widget.AppCompat.Toolbar">
         <item name="titleTextAppearance">@android:style/TextAppearance.Medium</item>
         <item name="subtitleTextAppearance">@android:style/TextAppearance.Small</item>
         <item name="titleMargin">0dp</item>
@@ -481,7 +486,7 @@
         <item name="contentInsetStartWithNavigation">0dp</item>
         <item name="android:paddingLeft">0dp</item>
         <item name="android:paddingRight">0dp</item>
-    </style>
+    </style-->
 
     <!-- Notification bar event text -->
     <style name="NotificationText">

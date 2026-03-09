@@ -3,13 +3,14 @@
               xmlns:frostwire="http://schemas.android.com/apk/res-auto"
               android:orientation="vertical"
               android:layout_width="match_parent"
-              android:layout_height="fill_parent">
+              android:layout_height="match_parent"
+              android:background="@color/nonna_paper">
 
     <org.dkf.jmule.views.ServerAddView
         android:id="@+id/fragment_servers_add_server"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:visibility="gone"/>
+        android:visibility="gone" />
 
     <org.dkf.jmule.views.RichNotification
         android:id="@+id/fragment_servers_service_stopped_notification"
@@ -21,36 +22,32 @@
         frostwire:rich_notification_action_links_horizontal_margin="14"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:visibility="gone"
-        />
+        android:visibility="gone" />
 
-    <LinearLayout
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        android:layout_weight="0.1"
-        android:orientation="horizontal">
+    <!-- Server list with card items -->
     <ListView
         android:id="@+id/servers_list"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fastScrollEnabled="false">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/nonna_paper"
+        android:divider="@color/transparent"
+        android:dividerHeight="0dp"
+        android:fastScrollEnabled="false"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:clipToPadding="false" />
 
-    </ListView>
-    </LinearLayout>>
-
-    <LinearLayout
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
-
-        <Button
-            android:id="@+id/fragment_servers_renew_list"
-            android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:layout_weight="0.5"
-            android:text="@string/server_renew"
-            style="@style/Button"
-            android:layout_margin="5dp" />
-    </LinearLayout>
+    <!-- Refresh button -->
+    <Button
+        android:id="@+id/fragment_servers_renew_list"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_margin="12dp"
+        android:backgroundTint="@color/nonna_fire_orange"
+        android:textColor="@color/white"
+        android:textStyle="bold"
+        android:text="@string/server_renew"
+        android:elevation="4dp" />
 
 </LinearLayout>

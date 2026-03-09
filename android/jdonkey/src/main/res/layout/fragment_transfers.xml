@@ -20,9 +20,11 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               xmlns:frostwire="http://schemas.android.com/apk/res-auto"
               android:layout_width="match_parent"
-              android:layout_height="fill_parent"
-              android:orientation="vertical">
+              android:layout_height="match_parent"
+              android:orientation="vertical"
+              android:background="@color/nonna_paper">
 
+    <!-- Hidden add-transfer input -->
     <org.dkf.jmule.views.ClearableEditTextView
             android:id="@+id/fragment_transfers_add_transfer_text_input"
             android:layout_width="match_parent"
@@ -35,135 +37,132 @@
             android:visibility="gone"
             frostwire:clearable_hint="@string/add_transfer_label"/>
 
-    <RadioGroup
+    <!-- SD card / internal memory notifications (hidden by default, shown by Java code) -->
+    <org.dkf.jmule.views.RichNotification
+        android:id="@+id/fragment_transfers_sd_card_notification"
         android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_margin="0dp"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
+    <org.dkf.jmule.views.RichNotification
+        android:id="@+id/fragment_transfers_internal_memory_notification"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
+    <!-- Filter tabs styled as warm pill buttons -->
+    <RadioGroup
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_margin="8dp"
             android:checkedButton="@+id/fragment_transfers_button_select_all"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:background="@drawable/card_background">
 
         <RadioButton
                 android:id="@+id/fragment_transfers_button_select_all"
-                style="@style/TransfersButton"
-                android:layout_width="fill_parent"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:background="@drawable/radio_button_background_selector"
+                android:background="@drawable/transfer_filter_tab_selector"
                 android:button="@null"
                 android:gravity="center"
                 android:text="@string/transfers_select_all"
-                android:textSize="12sp"/>
+                android:textSize="13sp"
+                android:textColor="@color/transfer_tab_text_selector"/>
 
         <RadioButton
                 android:id="@+id/fragment_transfers_button_select_downloading"
-                style="@style/TransfersButton"
-                android:layout_height="wrap_content"
-                android:layout_width="fill_parent"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:background="@drawable/radio_button_background_selector"
+                android:background="@drawable/transfer_filter_tab_selector"
                 android:button="@null"
                 android:gravity="center"
                 android:text="@string/transfers_select_downloading"
-                android:textSize="12sp"/>
+                android:textSize="13sp"
+                android:textColor="@color/transfer_tab_text_selector"/>
 
         <RadioButton
                 android:id="@+id/fragment_transfers_button_select_completed"
-                style="@style/TransfersButton"
-                android:layout_height="wrap_content"
-                android:layout_width="fill_parent"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:background="@drawable/radio_button_background_selector"
+                android:background="@drawable/transfer_filter_tab_selector"
                 android:button="@null"
                 android:gravity="center"
                 android:text="@string/transfers_select_completed"
-                android:textSize="12sp"/>
+                android:textSize="13sp"
+                android:textColor="@color/transfer_tab_text_selector"/>
+
     </RadioGroup>
 
-    <org.dkf.jmule.views.RichNotification
-            android:id="@+id/fragment_transfers_sd_card_notification"
-            frostwire:rich_notification_icon="@drawable/sd_card_notification"
-            frostwire:rich_notification_title="@string/saving_to_sd_card"
-            frostwire:rich_notification_title_underlined="true"
-            frostwire:rich_notification_description="@string/android_will_erase_files_if_frostwire_is_uninstalled"
+    <!-- Main transfer list -->
+    <RelativeLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-    />
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@color/nonna_paper">
 
-    <org.dkf.jmule.views.RichNotification
-            android:id="@+id/fragment_transfers_internal_memory_notification"
-            frostwire:rich_notification_icon="@drawable/internal_memory_notification"
-            frostwire:rich_notification_title="@string/saving_to_internal_memory"
-            frostwire:rich_notification_title_underlined="true"
-            frostwire:rich_notification_description="@string/saving_to_internal_memory_description"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-    />
-
-    <RelativeLayout android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
-                    android:background="@color/body_background_gray_light">
         <org.dkf.jmule.views.SwipeLayout
                 android:id="@+id/fragment_transfers_swipe"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:orientation="vertical">
+
             <ExpandableListView
                     android:id="@+id/fragment_transfers_list"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@color/body_background_gray_light"
+                    android:background="@color/nonna_paper"
                     android:fadingEdge="none"
-                    android:groupIndicator="@android:color/transparent"/>
+                    android:groupIndicator="@android:color/transparent"
+                    android:divider="@color/transparent"
+                    android:dividerHeight="0dp"
+                    android:childDivider="@color/transparent"/>
+
         </org.dkf.jmule.views.SwipeLayout>
+
     </RelativeLayout>
 
-    <View
-        android:layout_width="match_parent"
-          android:layout_height="1px"
-          android:background="#ff1d2934"/>
-
+    <!-- Bottom status bar -->
     <LinearLayout
-        android:layout_width="fill_parent"
-            android:layout_height="40dp"
-            android:background="@drawable/transfers_indicators_background">
-
-        <View android:layout_width="1px" android:layout_height="fill_parent" android:background="@color/black"/>
-
-        <LinearLayout android:layout_width="wrap_content"
-                      android:layout_height="wrap_content"
-                      android:layout_gravity="right|center_vertical">
-            <TextView
-                    android:id="@+id/fragment_transfers_text_downloads"
-                    style="@style/TransfersIndicator"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:drawableLeft="@drawable/transfers_triangle_downward"
-                    android:paddingRight="8dp"
-                    android:text="@string/dummy_downloads_indicator"/>
-
-            <TextView
-                    android:id="@+id/fragment_transfers_text_uploads"
-                    style="@style/TransfersIndicator"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:drawableLeft="@drawable/transfers_triangle_upward"
-                    android:paddingRight="8dp"
-                    android:text="@string/dummy_uploads_indicator"/>
-
-            <TextView
-                    android:id="@+id/fragment_transfers_dht"
-                    style="@style/TransfersIndicator"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:drawableLeft="@drawable/transfers_triangle_upward"
-                    android:paddingRight="8dp"
-                    android:text="@string/dht_nodes"/>
-        </LinearLayout>
-    </LinearLayout>
-
-    <View
             android:layout_width="match_parent"
-            android:layout_height="1px"
-            android:background="#ff1d2934"/>
+            android:layout_height="40dp"
+            android:background="@color/nonna_night_deep"
+            android:gravity="end|center_vertical"
+            android:paddingEnd="12dp">
+
+        <TextView
+                android:id="@+id/fragment_transfers_text_downloads"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawableLeft="@drawable/transfers_triangle_downward"
+                android:paddingRight="10dp"
+                android:textColor="@color/nonna_star_gold"
+                android:textSize="12sp"
+                android:text="@string/dummy_downloads_indicator"/>
+
+        <TextView
+                android:id="@+id/fragment_transfers_text_uploads"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawableLeft="@drawable/transfers_triangle_upward"
+                android:paddingRight="10dp"
+                android:textColor="@color/nonna_fire_orange"
+                android:textSize="12sp"
+                android:text="@string/dummy_uploads_indicator"/>
+
+        <TextView
+                android:id="@+id/fragment_transfers_dht"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawableLeft="@drawable/transfers_triangle_upward"
+                android:paddingRight="8dp"
+                android:textColor="@color/nonna_text_light"
+                android:textSize="12sp"
+                android:text="@string/dht_nodes"/>
+
+    </LinearLayout>
 
 </LinearLayout>

@@ -21,89 +21,149 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/basic_white"
-    android:baselineAligned="false"
-    android:orientation="horizontal" >
+    android:orientation="vertical"
+    android:padding="6dp">
 
-    <ImageView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:contentDescription="@null"
-        android:paddingBottom="21dp"
-        android:paddingLeft="5dp"
-        android:paddingRight="5dp"
-        android:paddingTop="21dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/download_icon" />
+        android:background="@drawable/card_background"
+        android:elevation="2dp"
+        android:orientation="vertical"
+        android:padding="14dp">
 
-    <RelativeLayout
-        android:layout_width="0dip"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_vertical"
-        android:layout_weight="1"
-        android:background="@drawable/listview_item_press_background_selector">
-
-        <TextView
-            android:id="@+id/view_bittorrent_search_result_list_item_title"
-            style="@style/ListItemTitle"
-            android:layout_width="wrap_content"
+        <!-- File type icon + Title row -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/dummy_title" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-        <TextView
-            android:id="@+id/view_bittorrent_search_result_list_item_ad_indicator"
-            style="@style/ListItemAd"
-            android:layout_width="wrap_content"
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:contentDescription="@null"
+                android:scaleType="fitCenter"
+                android:src="@drawable/download_icon"
+                android:layout_marginEnd="10dp" />
+
+            <TextView
+                android:id="@+id/view_bittorrent_search_result_list_item_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="@color/nonna_text_dark"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:text="@string/dummy_title" />
+        </LinearLayout>
+
+        <!-- Divider -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/nonna_divider"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp" />
+
+        <!-- Details row: size | ext | peers -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@id/view_bittorrent_search_result_list_item_title"
-            android:layout_marginBottom="4dp"
-            android:text="Ad" />
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/view_bittorrent_search_result_list_item_file_size"
-            style="@style/ListItemSize"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@id/view_bittorrent_search_result_list_item_title"
-            android:layout_marginRight="6dp"
-            android:text="@string/dummy_size" />
+            <!-- Size badge -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginEnd="12dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="📦 "
+                    android:textSize="11sp" />
+                <TextView
+                    android:id="@+id/view_bittorrent_search_result_list_item_file_size"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="12sp"
+                    android:textColor="@color/nonna_night_medium"
+                    android:textStyle="bold"
+                    android:text="@string/dummy_size" />
+            </LinearLayout>
 
-        <TextView
-            android:id="@+id/view_bittorrent_search_result_list_item_text_extra"
-            style="@style/ListItemExt"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignBaseline="@id/view_bittorrent_search_result_list_item_file_size"
-            android:layout_toRightOf="@id/view_bittorrent_search_result_list_item_file_size"
-            android:text="@string/dummy_extra" />
+            <!-- Extension badge -->
+            <TextView
+                android:id="@+id/view_bittorrent_search_result_list_item_text_extra"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
+                android:paddingLeft="8dp"
+                android:paddingRight="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:background="@drawable/badge_extension_background"
+                android:textSize="11sp"
+                android:textColor="@color/white"
+                android:text="@string/dummy_extra" />
 
+            <!-- Spacer -->
+            <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+
+            <!-- Peers / seeds badge -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="👥 "
+                    android:textSize="11sp" />
+                <TextView
+                    android:id="@+id/view_bittorrent_search_result_list_item_text_seeds"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="12sp"
+                    android:textColor="@color/nonna_fire_orange"
+                    android:textStyle="bold"
+                    android:text="@string/search_item_sources" />
+                <TextView
+                    android:id="@+id/view_bittorrent_search_result_list_item_text_comp_percent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="11sp"
+                    android:textColor="@color/nonna_text_light"
+                    android:layout_marginStart="4dp"
+                    android:text="@string/complete_sources" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- Source (hidden text kept for compatibility) -->
         <TextView
             android:id="@+id/view_bittorrent_search_result_list_item_text_source"
-            style="@style/SearchResultListItemSource"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_below="@id/view_bittorrent_search_result_list_item_file_size"
+            android:textSize="11sp"
+            android:textColor="@color/nonna_text_light"
+            android:layout_marginTop="4dp"
             android:clickable="true"
             android:text="@string/dummy_engine" />
 
+        <!-- Hidden ad indicator for compatibility -->
         <TextView
-            android:id="@+id/view_bittorrent_search_result_list_item_text_seeds"
-            style="@style/ListItemExtra"
+            android:id="@+id/view_bittorrent_search_result_list_item_ad_indicator"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_alignBaseline="@id/view_bittorrent_search_result_list_item_text_source"
-            android:layout_marginLeft="6dp"
-            android:layout_toRightOf="@id/view_bittorrent_search_result_list_item_text_source"
-            android:text="@string/search_item_sources" />
-        <TextView
-            android:id="@+id/view_bittorrent_search_result_list_item_text_comp_percent"
-            style="@style/ListItemExtra"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignBaseline="@id/view_bittorrent_search_result_list_item_text_seeds"
-            android:layout_marginLeft="6dp"
-            android:layout_toRightOf="@id/view_bittorrent_search_result_list_item_text_seeds"
-            android:text="@string/complete_sources" />
-    </RelativeLayout>
+            android:visibility="gone"
+            android:text="Ad" />
+
+    </LinearLayout>
 
 </LinearLayout>

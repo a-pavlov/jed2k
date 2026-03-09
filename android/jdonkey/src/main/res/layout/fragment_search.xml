@@ -21,82 +21,87 @@
               xmlns:frostwire="http://schemas.android.com/apk/res-auto"
               android:layout_width="match_parent"
               android:layout_height="match_parent"
-              android:orientation="vertical">
+              android:orientation="vertical"
+              android:background="@color/nonna_paper">
 
     <org.dkf.jmule.views.SearchParametersView
+        android:id="@+id/fragment_search_parameters"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:id="@+id/fragment_search_parameters"
-        android:visibility="gone"
-        />
+        android:visibility="gone" />
 
+    <!-- Slim accent progress bar at the top -->
     <ProgressBar
-            android:id="@+id/fragment_search_deepsearch_progress"
-            style="@style/ProgressBarHolo.Horizontal"
-            android:layout_width="match_parent"
-            android:layout_height="5dip"
-            android:indeterminate="true"
-            android:progress="25"/>
+        android:id="@+id/fragment_search_deepsearch_progress"
+        style="@style/ProgressBarHolo.Horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="3dip"
+        android:indeterminate="true"
+        android:progress="25"
+        android:progressTint="@color/nonna_star_gold"
+        android:indeterminateTint="@color/nonna_star_gold" />
 
     <org.dkf.jmule.views.SearchInputView
-            android:id="@+id/fragment_search_input"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
-
-    <org.dkf.jmule.views.RichNotification
-            android:id="@+id/fragment_search_rating_reminder_notification"
-            frostwire:rich_notification_icon="@null"
-            frostwire:rich_notification_title="@string/server_not_connected"
-            frostwire:rich_notification_title_underlined="true"
-            frostwire:rich_notification_description="@string/server_not_connected_det"
-            frostwire:rich_notification_number_of_action_links="0"
-            frostwire:rich_notification_action_links_horizontal_margin="14"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-    />
-
-    <org.dkf.jmule.views.RichNotification
-            android:id="@+id/fragment_search_safe_mode"
-            frostwire:rich_notification_icon="@null"
-            frostwire:rich_notification_title="@string/search_fragment_safe_mode_title"
-            frostwire:rich_notification_title_underlined="true"
-            frostwire:rich_notification_description="@string/search_fragment_safe_mode_descr"
-            frostwire:rich_notification_number_of_action_links="0"
-            frostwire:rich_notification_action_links_horizontal_margin="14"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-    />
-
-    <LinearLayout
+        android:id="@+id/fragment_search_input"
         android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@android:color/black"
-            android:orientation="horizontal">
-    </LinearLayout>
+        android:layout_height="wrap_content"
+        android:background="@color/nonna_night_medium" />
+
+    <!-- "safe mode" notification kept but no "no server" banner -->
+    <org.dkf.jmule.views.RichNotification
+        android:id="@+id/fragment_search_rating_reminder_notification"
+        frostwire:rich_notification_icon="@null"
+        frostwire:rich_notification_title="@string/server_not_connected"
+        frostwire:rich_notification_title_underlined="true"
+        frostwire:rich_notification_description="@string/server_not_connected_det"
+        frostwire:rich_notification_number_of_action_links="0"
+        frostwire:rich_notification_action_links_horizontal_margin="14"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
+    <org.dkf.jmule.views.RichNotification
+        android:id="@+id/fragment_search_safe_mode"
+        frostwire:rich_notification_icon="@null"
+        frostwire:rich_notification_title="@string/search_fragment_safe_mode_title"
+        frostwire:rich_notification_title_underlined="true"
+        frostwire:rich_notification_description="@string/search_fragment_safe_mode_descr"
+        frostwire:rich_notification_number_of_action_links="0"
+        frostwire:rich_notification_action_links_horizontal_margin="14"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
 
     <org.dkf.jmule.views.SwipeLayout
-            android:id="@+id/fragment_search_swipe"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical">
+        android:id="@+id/fragment_search_swipe"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
         <FrameLayout
-                android:id="@+id/fragment_search_framelayout"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
+            android:id="@+id/fragment_search_framelayout"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
 
             <org.dkf.jmule.views.SearchProgressView
-                    android:id="@+id/fragment_search_search_progress"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"/>
+                android:id="@+id/fragment_search_search_progress"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
 
+            <!-- Card-based result list -->
             <ListView
-                    android:id="@+id/fragment_search_list"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@color/basic_white"
-                    android:fastScrollEnabled="true"/>
+                android:id="@+id/fragment_search_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/nonna_paper"
+                android:divider="@color/transparent"
+                android:dividerHeight="0dp"
+                android:fastScrollEnabled="true"
+                android:listSelector="@color/transparent"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:clipToPadding="false" />
+
         </FrameLayout>
     </org.dkf.jmule.views.SwipeLayout>
 
