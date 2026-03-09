@@ -29,6 +29,7 @@ import android.util.SparseArray;
 import android.view.KeyEvent;
 import android.view.MenuItem;
 import android.view.View;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -85,6 +86,7 @@ public class MainActivity extends AbstractActivity implements
     private final SparseArray<DangerousPermissionsChecker> permissionsCheckers;
     private final MainController controller;
     private BottomNavigationView bottomNav;
+    private SwitchCompat connectSwitch;
     private SearchFragment search;
     private ServersFragment servers;
     private TransfersFragment transfers;
@@ -150,8 +152,8 @@ public class MainActivity extends AbstractActivity implements
         setupFragments();
         setupInitialFragment(savedInstanceState);
         onNewIntent(getIntent());
-        setupActionBar();
         setupBottomNav();
+        setupConnectSwitch();
     }
     private static List<EMuleLink> parseCollectionContent(Context context, Uri uri) {
         InputStream inStream = null;
@@ -322,6 +324,7 @@ public class MainActivity extends AbstractActivity implements
     protected void onResume() {
         super.onResume();
         syncNavigationMenu();
+        syncConnectSwitch();
         if (ConfigurationManager.instance().getBoolean(Constants.PREF_KEY_GUI_INITIAL_SETTINGS_COMPLETE)) {
             mainResume();
         } else if (!isShutdown()) {
@@ -525,17 +528,16 @@ public class MainActivity extends AbstractActivity implements
     }
     private void updateHeader(Fragment fragment) {
         try {
-            Toolbar toolbar = findView(R.id.toolbar_main);
-            if (toolbar == null) return;
+            android.widget.TextView titleView = findView(R.id.toolbar_title);
             if (fragment instanceof MainFragment) {
                 View header = ((MainFragment) fragment).getHeader(this);
-                if (header != null) {
-                    setToolbarView(header);
-                }
+                if (header != null) setToolbarView(header);
             }
-            if (fragment == search) toolbar.setTitle(R.string.search);
-            else if (fragment == transfers) toolbar.setTitle(R.string.transfers);
-            else if (fragment == servers) toolbar.setTitle(R.string.servers);
+            if (titleView != null) {
+                if (fragment == search) titleView.setText(R.string.search);
+                else if (fragment == transfers) titleView.setText(R.string.transfers);
+                else if (fragment == servers) titleView.setText(R.string.servers);
+            }
         } catch (Throwable e) {
             log.error("Error updating main header", e);
         }
@@ -596,25 +598,46 @@ public class MainActivity extends AbstractActivity implements
         if (bottomNav == null) return;
         bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
-            if (id == R.id.menu_main_search) {
-                switchContent(search);
-                return true;
-            } else if (id == R.id.menu_main_transfers) {
-                switchContent(transfers);
-                return true;
-            } else if (id == R.id.menu_main_servers) {
-                switchContent(servers);
-                return true;
-            } else if (id == R.id.menu_main_settings) {
-                controller.showPreferences();
-                return true;
-            } else if (id == R.id.menu_main_shutdown) {
-                showShutdownDialog();
-                return true;
-            }
+            if (id == R.id.menu_main_search)    { switchContent(search);    return true; }
+            if (id == R.id.menu_main_transfers) { switchContent(transfers); return true; }
+            if (id == R.id.menu_main_servers)   { switchContent(servers);   return true; }
+            if (id == R.id.menu_main_shutdown)  { showShutdownDialog();     return true; }
             return false;
         });
     }
+
+    private void setupConnectSwitch() {
+        connectSwitch = findView(R.id.toolbar_connect_switch);
+        if (connectSwitch == null) return;
+        syncConnectSwitch();
+        connectSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (!buttonView.isPressed()) return; // ignore programmatic changes
+            if (isChecked && Engine.instance().isStopped()) {
+                connectSwitch.setEnabled(false);
+                new AsyncTask<Void, Void, Void>() {
+                    @Override protected Void doInBackground(Void... v) {
+                        Engine.instance().startServices(); return null;
+                    }
+                    @Override protected void onPostExecute(Void r) { syncConnectSwitch(); }
+                }.execute();
+            } else if (!isChecked && Engine.instance().isStarted()) {
+                connectSwitch.setEnabled(false);
+                new AsyncTask<Void, Void, Void>() {
+                    @Override protected Void doInBackground(Void... v) {
+                        Engine.instance().stopServices(true); return null;
+                    }
+                    @Override protected void onPostExecute(Void r) { syncConnectSwitch(); }
+                }.execute();
+            }
+        });
+    }
+
+    public void syncConnectSwitch() {
+        if (connectSwitch == null) return;
+        connectSwitch.setEnabled(true);
+        connectSwitch.setChecked(Engine.instance().isStarted());
+    }
+
     @Override
     public void onServiceConnected(final ComponentName name, final IBinder service) {
     }

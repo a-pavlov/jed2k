@@ -25,15 +25,50 @@
     android:orientation="vertical"
     android:background="@color/nonna_paper">
 
-    <!-- Top toolbar (slim, no hamburger) -->
+    <!-- Top toolbar with connect toggle on the right -->
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar_main"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="@color/nonna_night_medium"
-        android:elevation="4dp"
-        app:title="@string/application_label"
-        app:titleTextColor="@color/white" />
+        android:elevation="4dp">
+
+        <!-- Title pushed to the left by the Toolbar's own content start -->
+        <TextView
+            android:id="@+id/toolbar_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/application_label"
+            android:textColor="@color/white"
+            android:textSize="18sp"
+            android:fontFamily="sans-serif-medium" />
+
+        <!-- Toggle on the far right -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="end|center_vertical">
+
+            <TextView
+                android:id="@+id/toolbar_connect_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ed2k"
+                android:textColor="@color/nonna_star_pale"
+                android:textSize="13sp"
+                android:layout_marginEnd="8dp" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/toolbar_connect_switch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
+                android:checked="false" />
+
+        </LinearLayout>
+
+    </androidx.appcompat.widget.Toolbar>
 
     <!-- Fragment container -->
     <FrameLayout

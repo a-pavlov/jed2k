@@ -613,7 +613,7 @@ public final class SearchFragment extends AbstractFragment implements
 
     private void warnNoServerNoDhtConnections(View v) {
         if (Engine.instance().getCurrentServerId().isEmpty() && !Engine.instance().isDhtEnabled()) {
-            serverConnectionWarning.setVisibility(View.VISIBLE);
+            serverConnectionWarning.setVisibility(View.GONE);
         } else {
             serverConnectionWarning.setVisibility(View.GONE);
         }
