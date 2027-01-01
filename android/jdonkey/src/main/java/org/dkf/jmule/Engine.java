@@ -605,7 +605,7 @@ public final class Engine implements AlertListener {
     }
 
     public void publishDownloadedFile(boolean value) {
-        if (value) {
+        if (value && service != null) {
             service.publishDownloadedFilesBkg();
         }
     }
